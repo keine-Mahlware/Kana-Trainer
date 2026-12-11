@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kana-Trainer</title>
+<meta name="claude:search" content="Lern-App für japanische Schriftzeichen. Man stuft sein Hiragana- und Katakana-Wissen ein, übt dann Zeichen und Wörter per Multiple-Choice mit Wiederholungssystem (Leitner-Boxen). Ruhiges Indigo-Design, ähnlich einer Karteikarten-App wie Anki.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#25458c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--fg:#151c28;--mut:#5b6678;--ac:#25458c;--acfg:#fff;--bd:#d9dee7;--ok:#1f7a4d;--bad:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141d;--card:#182030;--fg:#e8ecf3;--mut:#9aa6bb;--ac:#8fb0ff;--acfg:#0f141d;--bd:#2b3650;--ok:#58c88d;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141d;--card:#182030;--fg:#e8ecf3;--mut:#9aa6bb;--ac:#8fb0ff;--acfg:#0f141d;--bd:#2b3650;--ok:#58c88d;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 "Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+p.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin-bottom:14px}
+.stats{display:flex;gap:10px}
+.stats div{flex:1;text-align:center}
+.stats b{display:block;font-size:1.8rem;color:var(--ac)}
+.stats span{color:var(--mut);font-size:.85rem}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:12px 14px;min-height:48px}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:600}
+.full{width:100%;display:block;margin-bottom:10px}
+.hero{font-size:5.5rem;line-height:1.15;text-align:center;margin:10px 0 18px;font-weight:500;letter-spacing:.04em}
+.hero.word{font-size:3.2rem}
+.tag{text-align:center;color:var(--mut);min-height:1.5em}
+.choices{display:grid;gap:10px}
+.choices button{text-align:center;font-size:1.1rem}
+.choices button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.choices button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.bar{height:6px;background:var(--bd);border-radius:3px;margin-bottom:16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:16px}
+.grid button{padding:8px 0;min-height:52px;font-size:1.4rem;line-height:1.1}
+.grid button small{display:block;font-size:.65rem;color:var(--mut)}
+.grid button.on{background:var(--ac);color:var(--acfg);border-color:var(--ac)}
+.grid button.on small{color:var(--acfg)}
+.grid .gap{visibility:hidden}
+.row{display:flex;gap:10px}
+.row button{flex:1}
+.link{background:none;border:none;color:var(--mut);text-decoration:underline;min-height:40px}
+.fb{text-align:center;min-height:2.6em;margin:12px 0}
+button{transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .1s ease}
+button:active:not(:disabled){transform:scale(.97)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#app>*:not(.bar){animation:in .28s ease both}
+#app>.choices{animation-delay:.05s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.in{width:100%;font:inherit;font-size:1.3rem;text-align:center;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg);margin-bottom:10px}
+.in:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.cell{border:1px solid var(--bd);border-radius:10px;background:var(--card);text-align:center;padding:8px 0;min-height:52px;font-size:1.4rem;line-height:1.1}
+.cell small{display:block;font-size:.65rem;color:var(--mut)}
+.cell.good{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.cell.good small,.cell.miss small,.cell.skip small{color:inherit}
+.cell.miss{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.cell.skip{background:#e8b923;border-color:#e8b923;color:#1a1a1a}
+.legend{display:flex;gap:8px;margin-bottom:12px}
+.legend .cell{flex:1;min-height:0;padding:6px 4px;font-size:.85rem}
+.cell.na{opacity:.4}
+.cell.gap{visibility:hidden}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;padding:8px 4px;min-height:44px}
+.tabs button.on{background:var(--ac);color:var(--acfg);border-color:var(--ac)}
+.grid.c3{grid-template-columns:repeat(3,1fr)}
+.grid button small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.ov{position:fixed;inset:0;background:rgba(10,14,22,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20;animation:fade .2s ease both}
+.pop{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:16px;padding:22px;max-width:380px;width:100%;max-height:85vh;overflow:auto;animation:in .25s ease both}
+.pop .hero{margin:0 0 6px;font-size:5rem}
+.pop dl{margin:0 0 16px}
+.pop dt{color:var(--mut);font-size:.8rem;margin-top:10px}
+.pop dd{margin:0;font-size:1.05rem}
+.tb{background:none;border:none;color:var(--ac);font-weight:600;padding:8px 6px;margin:-8px 0 4px -6px;min-height:44px}
+.det{margin:0;text-align:left}
+.det dt{color:var(--mut);font-size:.8rem;margin-top:10px}
+.det dd{margin:0;font-size:1.05rem}
+.bl{display:inline-block;filter:blur(6px);opacity:.5}
+.hero.bl{display:block}
+ruby rt{font-size:.32em;color:var(--mut);font-weight:400;letter-spacing:0}
+.wl{list-style:none;margin:10px 0 0;padding:0}
+.wl li{display:flex;gap:14px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)}
+.wc{font-size:2rem;min-width:3.4rem;text-align:center}
+.wl small{color:var(--mut)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const H="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん";
+const R="a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n".split(" ");
+const HD="がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ";
+const RD="ga gi gu ge go za ji zu ze zo da ji zu de do ba bi bu be bo pa pi pu pe po".split(" ");
+const KANA=[];
+const kat=c=>String.fromCharCode(c.charCodeAt(0)+96);
+[[H,R,0],[HD,RD,1]].forEach(([hs,rs,d])=>{
+  [...hs].forEach((c,i)=>KANA.push({id:"h"+c,ch:c,r:rs[i],t:"Hiragana",d}));
+  [...hs].forEach((c,i)=>{const k=kat(c);KANA.push({id:"k"+k,ch:k,r:rs[i],t:"Katakana",d})});
+});
+const YB={き:"ky",し:"sh",ち:"ch",に:"ny",ひ:"hy",み:"my",り:"ry",ぎ:"gy",じ:"j",び:"by",ぴ:"py"};
+const YV=[["ゃ","a"],["ゅ","u"],["ょ","o"]];
+const SM={ゃ:"や",ゅ:"ゆ",ょ:"よ"};
+[0,1].forEach(isK=>[..."きしちにひみりぎじびぴ"].forEach(b=>YV.forEach(([sm,v])=>{
+  const f=c=>isK?kat(c):c,p=isK?"k":"h";
+  KANA.push({id:p+f(b)+f(sm),ch:f(b)+f(sm),r:YB[b]+v,t:isK?"Katakana":"Hiragana",y:1,req:[p+f(b),p+f(SM[sm])]});
+})));
+const WORDS="あめ|ame|Regen;いえ|ie|Haus;うみ|umi|Meer;えき|eki|Bahnhof;おと|oto|Geräusch;かお|kao|Gesicht;ねこ|neko|Katze;いぬ|inu|Hund;さかな|sakana|Fisch;はな|hana|Blume;やま|yama|Berg;かわ|kawa|Fluss;そら|sora|Himmel;ひと|hito|Mensch;なまえ|namae|Name;ゆき|yuki|Schnee;あさ|asa|Morgen;よる|yoru|Nacht;つき|tsuki|Mond;ほし|hoshi|Stern;くも|kumo|Wolke;ふゆ|fuyu|Winter;はる|haru|Frühling;なつ|natsu|Sommer;あき|aki|Herbst;いし|ishi|Stein;くち|kuchi|Mund;て|te|Hand;みみ|mimi|Ohr;くつ|kutsu|Schuh;かさ|kasa|Regenschirm;さけ|sake|Reiswein;ことり|kotori|Vögelchen;コーヒー|kōhī|Kaffee;ケーキ|kēki|Kuchen;ミルク|miruku|Milch;カメラ|kamera|Kamera;ナイフ|naifu|Messer;ホテル|hoteru|Hotel;アイス|aisu|Eiscreme;ラーメン|rāmen|Ramen;ノート|nōto|Heft;テニス|tenisu|Tennis;カレー|karē|Curry;スキー|sukī|Skifahren;タクシー|takushī|Taxi;メモ|memo|Notiz;みず|mizu|Wasser;ともだち|tomodachi|Freund;でんわ|denwa|Telefon;がくせい|gakusei|Student;かぎ|kagi|Schlüssel;かぜ|kaze|Wind;たまご|tamago|Ei;くだもの|kudamono|Obst;えんぴつ|enpitsu|Bleistift;てがみ|tegami|Brief;からだ|karada|Körper;かばん|kaban|Tasche;まど|mado|Fenster;ぼうし|bōshi|Mütze;ぶた|buta|Schwein;へび|hebi|Schlange;おかね|okane|Geld;あぶら|abura|Öl;かぞく|kazoku|Familie;くるま|kuruma|Auto;しごと|shigoto|Arbeit;おんがく|ongaku|Musik;パン|pan|Brot;ビール|bīru|Bier;テレビ|terebi|Fernseher;バス|basu|Bus;ドア|doa|Tür;ゲーム|gēmu|Spiel;ピアノ|piano|Klavier;ペン|pen|Stift;ガス|gasu|Gas;ズボン|zubon|Hose;バナナ|banana|Banane;サラダ|sarada|Salat;ゴルフ|gorufu|Golf;ポスト|posuto|Briefkasten;ゼロ|zero|Null;ダンス|dansu|Tanz;ラジオ|rajio|Radio;きょう|kyō|heute;きっぷ|kippu|Fahrkarte;がっこう|gakkō|Schule;ざっし|zasshi|Zeitschrift;しゅくだい|shukudai|Hausaufgabe;ちょっと|chotto|ein bisschen;びょういん|byōin|Krankenhaus;りょこう|ryokō|Reise;しゃしん|shashin|Foto;おちゃ|ocha|Tee;じしょ|jisho|Wörterbuch;ひゃく|hyaku|hundert;にっき|nikki|Tagebuch;いっしょ|issho|zusammen;ぎゅうにゅう|gyūnyū|Milch;しょくじ|shokuji|Mahlzeit;じゅうしょ|jūsho|Adresse;かいしゃ|kaisha|Firma;シャツ|shatsu|Hemd;ジュース|jūsu|Saft;チョコレート|chokorēto|Schokolade;キャンプ|kyanpu|Camping;ニュース|nyūsu|Nachrichten;シャワー|shawā|Dusche;パジャマ|pajama|Schlafanzug;サッカー|sakkā|Fußball;ベッド|beddo|Bett;コップ|koppu|Trinkglas;ジャム|jamu|Marmelade".split(";").map(s=>{const [ch,r,de]=s.split("|");return{id:"w"+ch,ch,r,de,w:1}});
+const CF=["シツ","ソン","クケ","ウワ","ヌス","コユ","ぬめ","われね","るろ","はほ","あお","さき"];
+const kid=c=>c>="ァ"&&c<="ヶ"?"k"+c:c>="ぁ"&&c<="ん"?"h"+c:null;
+const SPECIAL=[
+{id:"sっ",ch:"っ",t:"Sonderzeichen",q:"Was bewirkt das kleine っ?",good:"Es verdoppelt den folgenden Konsonanten",bad:["Es dehnt den Vokal davor","Es wird nicht gesprochen","Es steht für ein „n“"],info:"Das kleine っ verdoppelt den nächsten Konsonanten: きっぷ = kippu.",req:["hつ"]},
+{id:"sッ",ch:"ッ",t:"Sonderzeichen",q:"Was bewirkt das kleine ッ?",good:"Es verdoppelt den folgenden Konsonanten",bad:["Es dehnt den Vokal davor","Es wird nicht gesprochen","Es steht für ein „n“"],info:"Das kleine ッ ist das Katakana-Gegenstück zu っ: サッカー = sakkā.",req:["kツ"]},
+{id:"sー",ch:"ー",t:"Sonderzeichen",q:"Was bewirkt der Strich ー?",good:"Er dehnt den Vokal davor",bad:["Er verdoppelt den Konsonanten","Er ist ein Satzzeichen","Er wiederholt das Zeichen davor"],info:"Der Längenstrich dehnt den Vokal davor: コーヒー = kōhī.",req:["kコ"]}];
+const LEARN=[...KANA.filter(k=>!k.y&&!k.d),...SPECIAL,...KANA.filter(k=>!k.y&&k.d),...KANA.filter(k=>k.y)];
+const ALL={};KANA.concat(WORDS,SPECIAL).forEach(x=>ALL[x.id]=x);
+const DAY=864e5,INT=[0,1,2,4,8,16,32];
+let S={known:{},cards:{}};
+try{S=JSON.parse(localStorage.getItem("kanatrainer1"))||S}catch(e){}
+const save=()=>{try{localStorage.setItem("kanatrainer1",JSON.stringify(S))}catch(e){}};
+const $=document.getElementById("app");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let Q=[],total=0,cur=null,done=0,right=0,UN=[];
+
+function home(){
+  const now=Date.now(),ids=Object.keys(S.cards);
+  const due=ids.filter(i=>S.cards[i].due<=now).length;
+  const solid=ids.filter(i=>S.cards[i].box>=3).length;
+  const ku=unlockedSet().size;
+  const lt=S.tests&&S.tests[S.tests.length-1];
+  $.innerHTML=`<h1>Kana-Trainer</h1><p class="sub">Zeichen und Wörter, mit Wiederholung.</p>
+  <div class="card stats"><div><b>${ids.length}</b><span>Karten</span></div><div><b>${due}</b><span>fällig</span></div><div><b>${solid}</b><span>sicher</span></div><div><b>${ku}</b><span>Kanji</span></div></div>
+  <button class="pri full" id="go">Üben starten</button>
+  <button class="full" id="test">${lt?"Kana-Test wiederholen":"Kana-Test machen"}</button>
+  ${lt?`<p class="sub" style="text-align:center">Letzter Test: ${lt.score} von ${lt.total} am ${new Date(lt.date).toLocaleDateString("de-DE")}</p>`:""}
+  <button class="full" id="ref">Nachschlagen</button>
+  <button class="full" id="cfg">Einstellungen</button>
+  <button class="link" id="bk">Sichern und wiederherstellen</button><br><button class="link" id="reset">Fortschritt zurücksetzen</button>`;
+  document.getElementById("go").onclick=start;
+  document.getElementById("test").onclick=testView;
+  document.getElementById("bk").onclick=backup;
+  document.getElementById("ref").onclick=refView;
+  document.getElementById("cfg").onclick=settingsView;
+  const r=document.getElementById("reset");
+  r.onclick=()=>{if(r.dataset.s){S={known:{},cards:{},set:S.set};save();home()}else{r.dataset.s=1;r.textContent="Wirklich löschen? Nochmal tippen."}};
+}
+
+const LAYOUT=[[0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],[25,26,27,28,29],[30,31,32,33,34],[35,null,36,null,37],[38,39,40,41,42],[43,null,44,null,45],[46,47,48,49,50],[51,52,53,54,55],[56,57,58,59,60],[61,62,63,64,65],[66,67,68,69,70]];
+const ALT={shi:["si"],chi:["ti"],tsu:["tu"],fu:["hu"],wo:["o"],n:["nn"],ji:["zi","di"],zu:["du"]};
+const yalt=r=>[r.replace(/^sh/,"sy").replace(/^ch/,"ty").replace(/^j/,"zy"),r.replace(/^j/,"jy")];
+const match=(v,c)=>{v=v.trim().toLowerCase();return!!(v===c.r||(ALT[c.r]||[]).includes(v)||(c.y&&yalt(c.r).includes(v)))};
+let T=null;
+
+function testView(){
+  const lt=S.tests&&S.tests[S.tests.length-1];
+  $.innerHTML=`<button class="tb" data-home>‹ Zurück</button><h1>Kana-Test</h1><p class="sub">Tippe zu jedem Zeichen die Lesung in Romaji, zum Beispiel „ka“ oder „shi“. Das Ergebnis wird gespeichert, und du kannst den Test jederzeit wiederholen.</p>
+  ${lt?`<div class="card">Letzter Test: <b>${lt.score} von ${lt.total}</b> am ${new Date(lt.date).toLocaleDateString("de-DE")}<br><button class="link" data-result>Ergebnis ansehen</button></div>`:""}
+  <button class="pri full" data-m="all">Kompletter Test (142 Zeichen)</button>
+  <button class="full" data-m="basic">Nur Grundzeichen (92 Zeichen)</button>
+  <button class="full" data-m="yoon">Nur Kombinationen (66 Zeichen)</button>
+  <button class="full" data-m="short">Kurztest (30 Zeichen)</button>
+  <button class="link" id="back">Zurück</button>`;
+  $.querySelectorAll("button[data-m]").forEach(b=>b.onclick=()=>{const m=b.dataset.m,pool=m==="basic"?KANA.filter(k=>!k.d&&!k.y):m==="yoon"?KANA.filter(k=>k.y):KANA.filter(k=>!k.y);T={list:shuffle(pool).slice(0,m==="short"?30:pool.length),i:0,res:{},ans:{}};testQ()});
+  document.getElementById("back").onclick=home;
+}
+
+function testQ(){
+  if(T.i>=T.list.length)return testEnd();
+  const c=T.list[T.i];
+  $.innerHTML=`<div class="bar"><i style="width:${T.i/T.list.length*100}%"></i></div>
+  <div class="card"><p class="tag">${c.t}, ${T.i+1} von ${T.list.length}</p><div class="hero">${c.ch}</div></div>
+  <input class="in" id="a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Romaji">
+  <button class="pri full" id="n">Weiter</button><button class="link" id="s">Weiß ich nicht</button>`;
+  const a=document.getElementById("a");a.focus();
+  const go=skip=>{if(!skip&&!a.value.trim())return;T.res[c.id]=!skip&&match(a.value,c);T.ans[c.id]=skip?"":a.value.trim();T.i++;testQ()};
+  a.onkeydown=e=>{if(e.key==="Enter")go()};
+  document.getElementById("n").onclick=()=>go();
+  document.getElementById("s").onclick=()=>go(true);
+}
+
+function testEnd(){
+  const now=Date.now(),ids=Object.keys(T.res);let score=0;
+  ids.forEach(id=>{
+    if(T.res[id]){score++;S.known[id]=1;if(!S.cards[id])S.cards[id]={box:2,due:now+Math.random()*2*DAY,miss:0}}
+    else{delete S.known[id];const c=S.cards[id];if(c){c.box=0;c.miss++;c.due=now}}
+  });
+  (S.tests=S.tests||[]).push({date:now,score,total:ids.length,wrong:ids.filter(id=>!T.res[id]).map(id=>[id,T.ans[id]||""])});
+  if(S.tests.length>20)S.tests.shift();
+  S.lastRes=T.res;save();resultView();
+}
+
+function resultView(){
+  const t=S.tests[S.tests.length-1],res=S.lastRes||{},sk=new Set((t.wrong||[]).filter(([,a])=>!a).map(([id])=>id));
+  const wset=new Set((t.wrong||[]).map(([id])=>id));
+  const R=id=>res[id]!==undefined?res[id]:wset.has(id)?false:undefined;
+  const cellH=(k,st)=>st===undefined?`<div class="cell na">${k.ch}<small>${k.r}</small></div>`:`<button class="cell ${st===true?"good":sk.has(k.id)?"skip":"miss"}" data-w="${k.id}">${k.ch}<small>${k.r}</small></button>`;
+  let h=`<button class="tb" data-home>‹ Zurück</button><h1>${t.score} von ${t.total} richtig</h1><p class="sub">${Math.round(t.score/t.total*100)} Prozent. Richtige Zeichen zählen jetzt als bekannt, die übrigen kommen ins Training.</p><div class="legend"><span class="cell good">richtig</span><span class="cell miss">falsch</span><span class="cell skip">nicht gewusst</span></div>`;
+  ["Hiragana","Katakana"].forEach(tt=>{
+    const list=KANA.filter(k=>k.t===tt);
+    h+=`<p class="sub">${tt}</p><div class="grid">`;
+    LAYOUT.forEach(r=>r.forEach(n=>{
+      if(n===null){h+=`<div class="cell gap"></div>`;return}
+      const k=list[n],st=R(k.id);
+      h+=cellH(k,st);
+    }));
+    h+="</div>";
+    const Y=list.filter(k=>k.y);
+    if(Y.some(k=>R(k.id)!==undefined))h+=`<p class="sub">Kombinationen</p><div class="grid c3">${Y.map(k=>{const st=R(k.id);return cellH(k,st)}).join("")}</div>`;
+  });
+  const esc=x=>x.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  $.innerHTML=h+`<button class="pri full" id="a">Training starten</button><button class="full" id="b">Test wiederholen</button><button class="link" id="c">Zur Startseite</button>`;
+  document.getElementById("a").onclick=start;document.getElementById("b").onclick=testView;document.getElementById("c").onclick=home;
+  $.querySelectorAll("button[data-w]").forEach(b=>b.onclick=()=>{
+    const c=ALL[b.dataset.w],w=(t.wrong||[]).find(x=>x[0]===c.id),ok=res[c.id]===true;
+    const it=c.y?yoon(c.t).find(i=>i.ch===c.ch):kanaItem(c);
+    const rows=ok?[["Ergebnis","Richtig beantwortet"],["Lesung",c.r]]:[["Deine Antwort",w?(w[1]?esc(w[1]):"nicht gewusst"):"nicht gespeichert"],["Richtig",`<b>${c.r}</b>`]];
+    pop({ch:c.ch,rows:[...rows,...it.rows.slice(1)]});
+  });
+}
+
+const cfg=()=>S.set||(S.set={auto:false,ms:500});
+function settingsView(){
+  const st=cfg();
+  $.innerHTML=`<button class="tb" data-home>‹ Zurück</button><h1>Einstellungen</h1>
+  <div class="card"><div class="row" style="align-items:center"><div style="flex:3"><b>Automatisch weiter</b><p class="sub" style="margin:4px 0 0">Nach einer richtigen Antwort geht es von selbst zur nächsten Karte. Bei falschen Antworten bleibt die Lösung stehen, bis du weitertippst.</p></div><button role="switch" id="sw" aria-checked="${st.auto}" class="${st.auto?"pri":""}">${st.auto?"An":"Aus"}</button></div></div>
+  <div class="card"><b>Tempo</b><div class="tabs" style="margin:10px 0 0">${[[250,"Sofort"],[500,"Schnell"],[900,"Normal"],[1500,"Ruhig"]].map(([ms,l])=>`<button data-ms="${ms}" class="${st.ms===ms?"on":""}">${l}</button>`).join("")}</div><p class="sub" style="margin:8px 0 0">So lange bleibt die richtige Antwort sichtbar.</p></div>`;
+  const sw=document.getElementById("sw");
+  sw.onclick=()=>{st.auto=!st.auto;save();sw.textContent=st.auto?"An":"Aus";sw.classList.toggle("pri",st.auto);sw.setAttribute("aria-checked",st.auto)};
+  $.querySelectorAll("[data-ms]").forEach(b=>b.onclick=()=>{st.ms=+b.dataset.ms;save();$.querySelectorAll("[data-ms]").forEach(x=>x.classList.toggle("on",x===b))});
+}
+function backup(){
+  $.innerHTML=`<button class="tb" data-home>‹ Zurück</button><h1>Sichern</h1><p class="sub">Dein Fortschritt liegt nur in diesem Browser. Kopiere den Text unten und bewahre ihn auf, zum Beispiel in einer Notiz. Zum Wiederherstellen fügst du ihn hier ein.</p>
+  <textarea class="in" id="t" rows="7" spellcheck="false" style="text-align:left;font-size:.85rem"></textarea><p class="fb" id="m"></p>
+  <button class="pri full" id="l">Aus Text wiederherstellen</button><button class="link" id="b">Zurück</button>`;
+  const t=document.getElementById("t");t.value=JSON.stringify(S);t.onfocus=()=>t.select();
+  document.getElementById("l").onclick=()=>{try{const o=JSON.parse(t.value);if(!o.cards||!o.known)throw 0;S=o;save();home()}catch(e){document.getElementById("m").textContent="Der Text ist kein gültiger Spielstand."}};
+  document.getElementById("b").onclick=home;
+}
+
+const hira=c=>String.fromCharCode(c.charCodeAt(0)-96);
+const NOTE={"を":"Wird wie „o“ gesprochen und steht fast nur als Partikel.","は":"Als Partikel wird は wie „wa“ gesprochen.","へ":"Als Partikel wird へ wie „e“ gesprochen.","ん":"Der einzige Laut ohne Vokal. Klingt je nach Umgebung wie n, m oder ng.","ぢ":"Klingt wie じ und kommt selten vor.","づ":"Klingt wie ず und kommt selten vor.","し":"Wird „shi“ geschrieben, nicht „si“.","ち":"Wird „chi“ geschrieben.","つ":"Wird „tsu“ geschrieben.","ふ":"Klingt zwischen „fu“ und „hu“."};
+const HR={};KANA.filter(k=>k.t==="Hiragana").forEach(k=>HR[k.ch]=k.r);
+const rom=s=>{const t=[...s].map(c=>c>="ァ"&&c<="ヶ"?hira(c):c);let o="",dbl=0;
+  for(let i=0;i<t.length;i++){let c=t[i];if(c==="っ"){dbl=1;continue}
+    if(t[i+1]&&"ゃゅょ".includes(t[i+1]))c+=t[++i];
+    let r=HR[c];if(r===undefined)r=c==="ー"?"":c;
+    if(dbl&&r){r=(r[0]==="c"?"t":r[0])+r;dbl=0}
+    o+=r}
+  return o};
+const fm=a=>a.length?a.map(x=>x==="…"?x:`${x} (${rom(x)})`).join(", "):"–";
+const KANJI="日|4|5|Tag, Sonne|ニチ,ジツ|ひ,-び,-か;一|1|5|eins|イチ,イツ|ひと-,ひと.つ;人|2|5|Mensch|ジン,ニン|ひと,-り,-と;年|6|5|Jahr|ネン|とし;大|3|5|groß|ダイ,タイ|おお-,おお.きい,-おお.いに;十|2|5|zehn|ジュウ,ジッ,ジュッ|とお,と,そ;二|2|5|zwei|ニ,ジ|ふた,ふた.つ,ふたたび;本|5|5|Buch, Ursprung|ホン|もと;中|4|5|Mitte, in|チュウ|なか,うち,あた.る;出|5|5|hinausgehen|シュツ,スイ|で.る,だ.す,い.でる,い.だす;三|3|5|drei|サン,ゾウ|み,み.つ,みっ.つ;見|7|5|sehen|ケン|み.る,み.える,み.せる;月|4|5|Mond, Monat|ゲツ,ガツ|つき;生|5|5|leben, geboren, roh|セイ,ショウ|い.きる,う.まれる,う.む,は.える,き,なま,…;五|4|5|fünf|ゴ|いつ,いつ.つ;上|3|5|oben, hinauf|ジョウ,ショウ,シャン|うえ,うわ-,かみ,あ.げる,あ.がる,のぼ.る,…;力|2|4|Kraft|リョク,リキ,リイ|ちから;四|5|5|vier|シ|よ,よ.つ,よっ.つ,よん;金|8|5|Gold, Geld|キン,コン,ゴン|かね,かな-,-がね;九|2|5|neun|キュウ,ク|ここの,ここの.つ;入|2|5|eintreten|ニュウ,ジュ|い.る,い.れる,はい.る;立|5|4|stehen|リツ,リュウ,リットル|た.つ,た.てる,た.ち-,…;手|4|4|Hand|シュ,ズ|て,て-,た-;学|8|5|lernen|ガク|まな.ぶ;田|5|4|Reisfeld|デン|た;円|4|5|Yen, rund|エン|まる.い,まる,まど,まど.か,まろ.やか;子|3|5|Kind|シ,ス,ツ|こ,-こ,ね;目|5|4|Auge|モク,ボク|め,-め,ま-;八|2|5|acht|ハチ,ハツ|や,や.つ,やっ.つ,よう;六|4|5|sechs|ロク,リク|む,む.つ,むっ.つ,むい;下|3|5|unten, senken|カ,ゲ|した,しも,もと,さ.げる,さ.がる,くだ.る,…;正|5|4|richtig|セイ,ショウ|ただ.しい,ただ.す,まさ,まさ.に;気|6|5|Geist, Energie|キ,ケ|いき,き;小|3|5|klein|ショウ|ちい.さい,こ-,お-,さ-;七|2|5|sieben|シチ|なな,なな.つ,なの;山|3|5|Berg|サン,セン|やま;文|4|4|Text, Satz|ブン,モン|ふみ,あや;女|3|5|Frau|ジョ,ニョ,ニョウ|おんな,め;百|6|5|hundert|ヒャク,ビャク|もも;石|5|3|Stein|セキ,シャク,コク|いし;先|6|5|vorher, Spitze|セン|さき,ま.ず;名|6|5|Name|メイ,ミョウ|な,-な;川|3|5|Fluss|セン|かわ;村|7|2|Dorf|ソン|むら;千|3|5|tausend|セン|ち;町|7|4|Stadt, Viertel|チョウ|まち;水|4|5|Wasser|スイ|みず,みず-;男|7|5|Mann|ダン,ナン|おとこ,お;口|3|4|Mund|コウ,ク|くち;校|10|5|Schule|コウ,キョウ|;竹|6|2|Bambus|チク|たけ;早|6|4|früh|ソウ,サッ|はや.い,はや,はや-,はや.まる,はや.める,さ-;空|8|4|Himmel, leer|クウ|そら,あ.く,あ.ける,から,す.く,…;土|3|5|Erde, Boden|ド,ト|つち;木|4|5|Baum, Holz|ボク,モク|き,こ-;車|7|5|Wagen, Auto|シャ|くるま;王|4|3|König|オウ,-ノウ|;足|7|4|Fuß, Bein|ソク|あし,た.りる,た.る,た.す;字|6|4|Schriftzeichen|ジ|あざ,あざな,-な;音|9|4|Klang, Geräusch|オン,イン,-ノン|おと,ね;玉|5|2|Juwel, Kugel|ギョク|たま,たま-,-だま;赤|7|4|rot|セキ,シャク|あか,あか-,あか.い,あか.らむ,あか.らめる;青|8|4|blau, grün|セイ,ショウ|あお,あお-,あお.い;森|12|2|Wald|シン|もり;白|5|5|weiß|ハク,ビャク|しろ,しら-,しろ.い;草|9|3|Gras|ソウ|くさ,くさ-,-ぐさ;林|8|2|Wäldchen|リン|はやし;天|4|5|Himmel|テン|あまつ,あめ,あま-;火|4|5|Feuer|カ|ひ,-び,ほ-;花|7|4|Blume|カ,ケ|はな;右|5|5|rechts|ウ,ユウ|みぎ;左|5|5|links|サ,シャ|ひだり;休|6|5|ausruhen|キュウ|やす.む,やす.まる,やす.める;虫|6|2|Insekt|チュウ,キ|むし;夕|3|4|Abend|セキ|ゆう;糸|6|2|Faden|シ|いと;貝|7|2|Muschel|バイ|かい;雨|8|5|Regen|ウ|あめ,あま-,-さめ;犬|4|4|Hund|ケン|いぬ,いぬ-;耳|6|3|Ohr|ジ|みみ;国|8||Land|コク|くに;会|6||Treffen, treffen|カイ,エ|あ.う,あ.わせる,あつ.まる;長|8||lang, Leiter|チョウ|なが.い,おさ;同|6||gleich|ドウ|おな.じ;時|10||Zeit, Stunde|ジ|とき,-どき;自|6||selbst|ジ,シ|みずか.ら,おの.ずから,おの.ずと;行|6||gehen|コウ,ギョウ,アン|い.く,ゆ.く,-ゆ.き,-ゆき,-い.き,-いき,…;社|7||Firma, Schrein|シャ|やしろ;分|4||Teil, Minute|ブン,フン,ブ|わ.ける,わ.け,わ.かれる,わ.かる,わ.かつ;後|9||hinten, nach|ゴ,コウ|のち,うし.ろ,うしろ,あと,おく.れる;前|9||vor|ゼン|まえ,-まえ;間|12||Zwischenraum, Zeit|カン,ケン|あいだ,ま,あい;東|8||Osten|トウ|ひがし;地|6||Erde, Boden|チ,ジ|;合|6||passen, vereinen|ゴウ,ガッ,カッ|あ.う,-あ.う,あ.い,あい-,-あ.い,-あい,…;市|5||Stadt, Markt|シ|いち;内|4||innen|ナイ,ダイ|うち;方|4||Richtung, Seite|ホウ|かた,-かた,-がた;今|4||jetzt|コン,キン|いま;回|6||Mal, drehen|カイ,エ|まわ.る,-まわ.る,-まわ.り,まわ.す,-まわ.す,まわ.し-,…;新|13||neu|シン|あたら.しい,あら.た,あら-,にい-;場|12||Ort|ジョウ,チョウ|ば;米|6||Reis|ベイ,マイ,メエトル|こめ,よね;高|10||hoch, teuer|コウ|たか.い,たか,-だか,たか.まる,たか.める;明|8||hell|メイ,ミョウ,ミン|あ.かり,あか.るい,あか.るむ,あか.らむ,あき.らか,あ.ける,…;京|8||Hauptstadt|キョウ,ケイ,キン|みやこ;通|10||durchgehen, Straße|ツウ,ツ|とお.る,とお.り,-とお.り,-どお.り,とお.す,とお.し,…;外|5||außen|ガイ,ゲ|そと,ほか,はず.す,はず.れる,と-;言|7||sagen|ゲン,ゴン|い.う,こと;理|11||Vernunft, Ordnung|リ|ことわり;体|7||Körper|タイ,テイ|からだ,かたち;当|6||treffen, zutreffend|トウ|あ.たる,あ.たり,あ.てる,あ.て,まさ.に,まさ.にべし;首|9||Hals, Kopf|シュ|くび;来|7||kommen|ライ,タイ|く.る,きた.る,きた.す,き.たす,き.たる,き,…;作|7||machen|サク,サ|つく.る,つく.り,-づく.り;用|5||benutzen, Zweck|ヨウ|もち.いる;強|11||stark|キョウ,ゴウ|つよ.い,つよ.まる,つよ.める,し.いる,こわ.い;公|4||öffentlich|コウ,ク|おおやけ;野|11||Feld, Ebene|ヤ,ショ|の,の-;思|9||denken|シ|おも.う,おもえら.く,おぼ.す;家|10||Haus, Familie|カ,ケ|いえ,や,うち;話|13||sprechen, Gespräch|ワ|はな.す,はなし;多|6||viel|タ|おお.い,まさ.に,まさ.る;数|13||Zahl|スウ,ス,サク,ソク|かず,かぞ.える,しばしば,せ.める,わずらわ.しい;記|10||aufschreiben|キ|しる.す;北|5||Norden|ホク|きた;午|4||Mittag|ゴ|うま;心|4||Herz|シン|こころ,-ごころ;点|9||Punkt|テン|つ.ける,つ.く,た.てる,さ.す,とぼ.す,とも.す,…;教|11||lehren|キョウ|おし.える,おそ.わる;書|10||schreiben|ショ|か.く,-が.き,-がき;活|9||lebendig, Leben|カツ|い.きる,い.かす,い.ける;原|10||Wiese, Ursprung|ゲン|はら;交|6||kreuzen, mischen|コウ|まじ.わる,まじ.える,ま.じる,まじ.る,ま.ざる,ま.ぜる,…;元|4||Ursprung|ゲン,ガン|もと;近|7||nah|キン,コン|ちか.い;考|6||nachdenken|コウ|かんが.える,かんが.え;画|8||Bild, Strich|ガ,カク,エ,カイ|えが.く,かく.する,かぎ.る,はかりごと,はか.る;海|9||Meer|カイ|うみ;売|7||verkaufen|バイ|う.る,う.れる;組|11||Gruppe, Klasse|ソ|く.む,くみ,-ぐみ;知|8||wissen|チ|し.る,し.らせる;道|12||Weg|ドウ,トウ|みち,いう;引|4||ziehen|イン|ひ.く,ひ.ける;半|5||halb|ハン|なか.ば;計|9||messen, Plan|ケイ|はか.る,はか.らう;直|8||gerade, direkt|チョク,ジキ,ジカ|ただ.ちに,なお.す,-なお.す,なお.る,なお.き,す.ぐ;朝|12||Morgen|チョウ|あさ;西|6||Westen|セイ,サイ,ス|にし;台|5||Gestell, Stand|ダイ,タイ|うてな,われ,つかさ;広|5||weit, breit|コウ|ひろ.い,ひろ.まる,ひろ.める,ひろ.がる,ひろ.げる;電|13||Elektrizität|デン|;少|4||wenig|ショウ|すく.ない,すこ.し;工|3||Handwerk|コウ,ク,グ|;語|14||Sprache, Wort|ゴ|かた.る,かた.らう;止|4||anhalten|シ|と.まる,-ど.まり,と.める,-と.める,-ど.め,とど.める,…;聞|14||hören, fragen|ブン,モン|き.く,き.こえる;切|4||schneiden|セツ,サイ|き.る,-き.る,き.り,-き.り,-ぎ.り,き.れる,…;食|9||essen|ショク,ジキ|く.う,く.らう,た.べる,は.む;何|7||was|カ|なに,なん,なに-,なん-;南|9||Süden|ナン,ナ|みなみ;番|12||Nummer, Reihenfolge|バン|つが.い;算|14||rechnen|サン|そろ;楽|13||Musik, Vergnügen|ガク,ラク,ゴウ|たの.しい,たの.しむ,この.む;万|3||zehntausend|マン,バン|よろず;店|8||Laden|テン|みせ,たな;線|15||Linie|セン|すじ;声|7||Stimme|セイ,ショウ|こえ,こわ-;親|16||Eltern|シン|おや,おや-,した.しい,した.しむ;形|7||Form|ケイ,ギョウ|かた,-がた,かたち,なり;頭|16||Kopf|トウ,ズ,ト|あたま,かしら,-がしら,かぶり;毎|6||jeder|マイ|ごと,-ごと.に;門|8||Tor|モン|かど,と;答|12||Antwort|トウ|こた.える,こた.え;夜|8||Nacht|ヤ|よ,よる;帰|10||heimkehren|キ|かえ.る,かえ.す,おく.る,とつ.ぐ;谷|7||Tal|コク|たに,きわ.まる;古|5||alt|コ|ふる.い,ふる-,-ふる.す;歌|14||Lied, singen|カ|うた,うた.う;買|12||kaufen|バイ|か.う;光|6||Licht|コウ|ひか.る,ひかり;科|9||Fach, Abteilung|カ|;細|11||dünn, fein|サイ|ほそ.い,ほそ.る,こま.か,こま.かい;図|7||Plan, Zeichnung|ズ,ト|え,はか.る;週|11||Woche|シュウ|;丸|3||rund|ガン|まる,まる.める,まる.い;室|9||Zimmer|シツ|むろ;太|4||dick|タイ,タ|ふと.い,ふと.る;歩|8||gehen, Schritt|ホ,ブ,フ|ある.く,あゆ.む;風|9||Wind|フウ,フ|かぜ,かざ-;紙|10||Papier|シ|かみ;母|5||Mutter|ボ|はは,も;黒|11||schwarz|コク|くろ,くろ.ずむ,くろ.い;戸|4||Tür|コ|と;春|9||Frühling|シュン|はる;読|14||lesen|ドク,トク,トウ|よ.む,-よ.み;色|6||Farbe|ショク,シキ|いろ;友|4||Freund|ユウ|とも;走|7||laufen|ソウ|はし.る;園|13||Garten, Park|エン|その;秋|9||Herbst|シュウ|あき,とき;馬|10||Pferd|バ,メ,マ,ボ|うま,ま;父|4||Vater|フ|ちち;夏|10||Sommer|カ,ガ,ゲ|なつ;顔|18||Gesicht|ガン|かお;船|11||Schiff|セン|ふね,ふな-;羽|6||Feder, Flügel|ウ|は,わ,はね;岩|8||Fels|ガン|いわ;角|7||Ecke, Winkel|カク|かど,つの;池|6||Teich|チ|いけ;星|9||Stern|セイ,ショウ|ほし,-ぼし;寺|6||Tempel|ジ|てら;遠|13||fern, weit|エン,オン|とお.い;絵|12||Gemälde|カイ,エ|;曜|18||Wochentag|ヨウ|;弱|10||schwach|ジャク|よわ.い,よわ.る,よわ.まる,よわ.める;肉|6||Fleisch|ニク|しし;晴|12||klar (Wetter)|セイ|は.れる,は.れ,は.れ-,-ば.れ,は.らす;鳥|11||Vogel|チョウ|とり;冬|5||Winter|トウ|ふゆ;里|7||Dorf, Heimat|リ|さと;昼|9||Mittag, Tag|チュウ|ひる;茶|9||Tee|チャ,サ|;雪|11||Schnee|セツ|ゆき;弟|7||jüngerer Bruder|テイ,ダイ,デ|おとうと;毛|4||Haar, Fell|モウ|け;牛|4||Rind|ギュウ|うし;魚|11||Fisch|ギョ|うお,さかな,-ざかな;兄|5||älterer Bruder|ケイ,キョウ|あに;黄|11||gelb|コウ,オウ|き,こ-;雲|12||Wolke|ウン|くも,-ぐも;鳴|14||klingen, krähen|メイ|な.く,な.る,な.らす;矢|5||Pfeil|シ|や;妹|8||jüngere Schwester|マイ|いもうと;姉|8||ältere Schwester|シ|あね,はは;才|3||Begabung, Alter|サイ|;麦|7||Weizen, Gerste|バク|むぎ;刀|2||Schwert|トウ|かたな,そり;弓|3||Bogen|キュウ|ゆみ;汽|7||Dampf|キ|".split(";").map((x,i)=>{const [ch,n,jl,de,on,kun]=x.split("|");const o=on?on.split(","):[],k=kun?kun.split(","):[];return{ch,s:de,de,n,jl,g:i<80?1:2,rows:[["Bedeutung",de],["Onyomi (chinesische Lesung)",fm(o)],["Kunyomi (japanische Lesung)",fm(k)],["Strichzahl",n],...(jl?[["JLPT-Stufe","N"+jl]]:[])]}});
+let REF=[],TAB="Hiragana";
+const JW="一人|ひとり|hitori|eine Person;二人|ふたり|futari|zwei Personen;大人|おとな|otona|Erwachsener;日本|にほん|nihon|Japan;人口|じんこう|jinkō|Bevölkerung;火山|かざん|kazan|Vulkan;花火|はなび|hanabi|Feuerwerk;山川|やまかわ|yamakawa|Berge und Flüsse;水田|すいでん|suiden|Reisfeld;田中|たなか|tanaka|Tanaka (Familienname);山田|やまだ|yamada|Yamada (Familienname);一月|いちがつ|ichigatsu|Januar;二月|にがつ|nigatsu|Februar;三月|さんがつ|sangatsu|März;四月|しがつ|shigatsu|April;五月|ごがつ|gogatsu|Mai;六月|ろくがつ|rokugatsu|Juni;七月|しちがつ|shichigatsu|Juli;八月|はちがつ|hachigatsu|August;九月|くがつ|kugatsu|September;十月|じゅうがつ|jūgatsu|Oktober;十五|じゅうご|jūgo|fünfzehn;二十|にじゅう|nijū|zwanzig;三十|さんじゅう|sanjū|dreißig;百円|ひゃくえん|hyakuen|hundert Yen;千円|せんえん|sen’en|tausend Yen;十円玉|じゅうえんだま|jūendama|Zehn-Yen-Münze;学生|がくせい|gakusei|Student;学校|がっこう|gakkō|Schule;先生|せんせい|sensei|Lehrer;大学|だいがく|daigaku|Universität;小学校|しょうがっこう|shōgakkō|Grundschule;中学校|ちゅうがっこう|chūgakkō|Mittelschule;入学|にゅうがく|nyūgaku|Einschulung;見学|けんがく|kengaku|Besichtigung;学力|がくりょく|gakuryoku|schulische Leistung;休日|きゅうじつ|kyūjitsu|freier Tag;天気|てんき|tenki|Wetter;空気|くうき|kūki|Luft;青空|あおぞら|aozora|blauer Himmel;大雨|おおあめ|ōame|Starkregen;小雨|こさめ|kosame|Nieselregen;雨天|うてん|uten|Regenwetter;右手|みぎて|migite|rechte Hand;左手|ひだりて|hidarite|linke Hand;左右|さゆう|sayū|links und rechts;上下|じょうげ|jōge|oben und unten;上手|じょうず|jōzu|geschickt;下手|へた|heta|ungeschickt;出口|でぐち|deguchi|Ausgang;入口|いりぐち|iriguchi|Eingang;男子|だんし|danshi|Junge;女子|じょし|joshi|Mädchen;男女|だんじょ|danjo|Männer und Frauen;王子|おうじ|ōji|Prinz;女王|じょおう|joō|Königin;子犬|こいぬ|koinu|Welpe;本名|ほんみょう|honmyō|echter Name;本人|ほんにん|honnin|die Person selbst;文字|もじ|moji|Schriftzeichen;十字|じゅうじ|jūji|Kreuz;正月|しょうがつ|shōgatsu|Neujahr;年上|としうえ|toshiue|älter;一年|いちねん|ichinen|ein Jahr;森林|しんりん|shinrin|Wald;竹林|ちくりん|chikurin|Bambuswald;大木|たいぼく|taiboku|großer Baum;木立|こだち|kodachi|Baumgruppe;草花|くさばな|kusabana|Gräser und Blumen;村人|むらびと|murabito|Dorfbewohner;町村|ちょうそん|chōson|Städte und Dörfer;足音|あしおと|ashioto|Schritte;本音|ほんね|honne|wahre Meinung;大金|たいきん|taikin|große Geldsumme;夕日|ゆうひ|yūhi|Abendsonne;赤字|あかじ|akaji|Defizit;赤土|あかつち|akatsuchi|roter Boden;白糸|しらいと|shiraito|weißer Faden;糸口|いとぐち|itoguchi|Anhaltspunkt;早口|はやくち|hayakuchi|schnelles Sprechen;早耳|はやみみ|hayamimi|gut informiert;水車|すいしゃ|suisha|Wasserrad;小石|こいし|koishi|Kieselstein;小虫|こむし|komushi|kleines Insekt;目上|めうえ|meue|Vorgesetzter;先月|せんげつ|sengetsu|letzter Monat;三日月|みかづき|mikazuki|Mondsichel;貝|かい|kai|Muschel;国会|こっかい||Parlament;同日|どうじつ||am selben Tag;会長|かいちょう||Vorsitzender;自国|じこく||eigenes Land;一人前|いちにんまえ||eine Portion;会社|かいしゃ||Firma;後日|ごじつ||später;同行|どうこう||Begleitung;会合|かいごう||Versammlung;市会|しかい||Stadtrat;国内|こくない||im Inland;大地|だいち||Erde, Boden;中東|ちゅうとう||Naher Osten;今日|きょう||heute;一回|いっかい||einmal;今年|ことし||dieses Jahr;会場|かいじょう||Veranstaltungsort;新人|しんじん||Neuling;外国人|がいこくじん||Ausländer;日米|にちべい||Japan und USA;明日|あした||morgen;中高|ちゅうこう||Mittel- und Oberstufe;一体|いったい||überhaupt, eigentlich;当日|とうじつ||am betreffenden Tag;来日|らいにち||Besuch in Japan;上京|じょうきょう||Reise nach Tokio;大作|たいさく||Großwerk;首長|しゅちょう||Oberhaupt;強国|きょうこく||Großmacht;数年前|すうねんまえ||vor einigen Jahren;公人|こうじん||Person des öffentlichen Lebens;地理|ちり||Geografie;方言|ほうげん||Dialekt;一家|いっか||eine Familie;国家|こっか||Staat;会話|かいわ||Gespräch;日本画|にほんが||japanische Malerei;日本海|にほんかい||Japanisches Meer;多大|ただい||gewaltig;用地|ようち||Baugrund;日記|にっき||Tagebuch;北国|きたぐに||Nordland;一心|いっしん||mit ganzem Herzen;多分|たぶん||wahrscheinlich;一点|いってん||ein Punkt;教会|きょうかい||Kirche;午後|ごご||Nachmittag;西日本|にしにほん||Westjapan;国交|こっこう||diplomatische Beziehungen;原本|げんぽん||Original;自活|じかつ||auf eigenen Füßen stehen;元日|がんじつ||Neujahrstag;近日|きんじつ||in den nächsten Tagen;社交|しゃこう||Geselligkeit;日本語|にほんご||Japanisch;知人|ちじん||Bekannter;国道|こくどう||Nationalstraße;半日|はんにち||halber Tag;時計|とけい||Uhr;組合|くみあい||Gewerkschaft;朝日|あさひ||Morgensonne;一台|いちだい||ein Gerät;直行|ちょっこう||Direktfahrt;広大|こうだい||weitläufig;引金|ひきがね||Abzug;通知|つうち||Benachrichtigung;少年|しょうねん||Junge;大工|だいく||Zimmermann;長方形|ちょうほうけい||Rechteck;中止|ちゅうし||Abbruch;思考|しこう||Denken;電力|でんりょく||elektrische Energie;大切|たいせつ||wichtig;何日|なんにち||welcher Tag;見聞|けんぶん||Erfahrungen;一番|いちばん||Nummer eins, am meisten;社会科|しゃかいか||Sozialkunde;一万|いちまん||zehntausend;南東|なんとう||Südosten;日本紙|にほんし||japanisches Papier;一週間|いっしゅうかん||eine Woche;門下生|もんかせい||Schüler eines Meisters;本店|ほんてん||Hauptgeschäft;本線|ほんせん||Hauptstrecke;行楽|こうらく||Ausflug;大声|おおごえ||laute Stimme;親日|しんにち||japanfreundlich;毎日|まいにち||jeden Tag;年頭|ねんとう||Jahresanfang;通算|つうさん||insgesamt;地下室|ちかしつ||Keller;夏時間|なつじかん||Sommerzeit;日夜|にちや||Tag und Nacht;帰国|きこく||Rückkehr ins Heimatland;考古学|こうこがく||Archäologie;古本|ふるほん||gebrauchtes Buch;国歌|こっか||Nationalhymne;日光|にっこう||Sonnenlicht;回答|かいとう||Antwort;谷間|たにま||Tal;一歩|いっぽ||ein Schritt;母国|ぼこく||Heimatland;黒人|こくじん||Schwarzer;地図|ちず||Landkarte;買手|かいて||Käufer;春分|しゅんぶん||Frühlingsanfang;明細|めいさい||Einzelheiten;太子|たいし||Kronprinz;友人|ゆうじん||Freund;日曜日|にちようび||Sonntag;園長|えんちょう||Kindergartenleiter;走行|そうこう||Fahrt;出馬|しゅつば||Kandidatur;戸外|こがい||im Freien;秋分|しゅうぶん||Herbstanfang;金色|きんいろ||Goldfarbe;父方|ちちかた||väterlicherseits;売買|ばいばい||Kauf und Verkauf;船長|せんちょう||Kapitän;読書|どくしょ||Lesen;三角|さんかく||Dreieck;新星|しんせい||neuer Stern;絵本|えほん||Bilderbuch;岩山|いわやま||Felsenberg;朝顔|あさがお||Prunkwinde;遠方|えんぽう||Ferne;山寺|やまでら||Bergtempel;弱体|じゃくたい||geschwächt;丸太|まるた||Baumstamm;電池|でんち||Batterie;雪国|ゆきぐに||Schneeland;冬場|ふゆば||Winterzeit;昼間|ひるま||tagsüber;野鳥|やちょう||Wildvogel;里子|さとご||Pflegekind;日本刀|にほんとう||japanisches Schwert;弟子|でし||Schüler, Jünger;金魚|きんぎょ||Goldfisch;子牛|こうし||Kalb;肉食|にくしょく||Fleischessen;茶道|さどう||Teezeremonie;晴天|せいてん||schönes Wetter;小麦|こむぎ||Weizen;鳴門|なると||Naruto (Ort mit Meeresstrudel);風雲|ふううん||Wind und Wolken;黄色|きいろ||Gelb;羽毛|うもう||Federn;天才|てんさい||Genie;汽車|きしゃ||Dampfzug;兄弟|きょうだい||Geschwister;姉妹|しまい||Schwestern;弓矢|ゆみや||Pfeil und Bogen".split(";").map(x=>{const [ch,k,r,de]=x.split("|");return{id:"j"+ch,ch,k,r:r||rom(k).replace(/ou|oo/g,"ō").replace(/uu/g,"ū"),de,j:1}});
+JW.forEach(x=>ALL[x.id]=x);
+const KJ={};KANJI.forEach(k=>KJ[k.ch]=k);
+const unlockedSet=()=>{const u=new Set();Object.keys(S.cards).forEach(id=>{if(id[0]==="j"&&S.cards[id].box>=1&&ALL[id])[...ALL[id].ch].forEach(k=>u.add(k))});return u};
+const jRows=c=>{const u=unlockedSet();return[["Lesung",`${c.k} (${c.r})`],["Bedeutung",c.de],...[...c.ch].filter(k=>KJ[k]).map(k=>{const j=KJ[k];return[k+(u.has(k)?"":" (neu)"),`${j.de}<br>Onyomi (chinesische Lesung): ${j.rows[1][1]}<br>Kunyomi (japanische Lesung): ${j.rows[2][1]}`]}),["Onyomi und Kunyomi","Onyomi ist die aus dem Chinesischen stammende Lesung und steckt meist in Wörtern aus mehreren Kanji, zum Beispiel 学校 = がっこう. Kunyomi ist die ursprünglich japanische Lesung und steht oft bei einzelnen Kanji mit Endung, zum Beispiel 見る = みる. Der Punkt trennt Stamm und Endung: み.る = Stamm み + Endung る."]]};
+function jq(c){
+  const box=(S.cards[c.id]||{box:0}).box,others=JW.filter(x=>x.id!==c.id),bad=[];
+  if(box%2===0){
+    const sc=x=>[...x.ch].filter(k=>c.ch.includes(k)).length*2+(x.k.length===c.k.length?1:0);
+    for(const x of shuffle(others).sort((a,b)=>sc(b)-sc(a))){if(x.k!==c.k&&!bad.includes(x.k))bad.push(x.k);if(bad.length>=3)break}
+    return{...c,q:"Wie liest man das?",good:c.k,bad};
+  }
+  for(const x of shuffle(others)){if(x.de!==c.de&&!bad.includes(x.de))bad.push(x.de);if(bad.length>=3)break}
+  return{...c,q:"Was heißt das?",good:c.de,bad,hero:box<3?`<ruby>${c.ch}<rt>${c.k}</rt></ruby>`:c.ch};
+}
+
+
+function kanaItem(k){
+  const a=k.t==="Hiragana",base=a?k.ch:hira(k.ch);
+  const ex=WORDS.filter(w=>w.ch.includes(k.ch)).slice(0,3).map(w=>`${w.ch} (${w.r}): ${w.de}`).join("<br>");
+  const rows=[["Lesung",k.r],[a?"Katakana":"Hiragana",a?kat(k.ch):base]];
+  if(NOTE[base])rows.push(["Hinweis",NOTE[base]]);
+  if(ex)rows.push(["Beispielwörter",ex]);
+  return{ch:k.ch,s:k.r,rows};
+}
+function yoon(t){
+  const a=t==="Hiragana",f=c=>a?c:kat(c),out=[];
+  [..."きしちにひみりぎじびぴ"].forEach(b=>YV.forEach(([sm,v])=>{
+    const r=YB[b]+v;
+    out.push({ch:f(b)+f(sm),s:r,rows:[["Lesung",r],["Aufbau",`${f(b)} + kleines ${f(sm)}`],[a?"Katakana":"Hiragana",a?kat(b)+kat(sm):b+sm]]});
+  }));
+  return out;
+}
+function special(t){
+  const a=t==="Hiragana";
+  const L=[{ch:a?"っ":"ッ",s:"kleines tsu",rows:[["Funktion","Verdoppelt den folgenden Konsonanten, zum Beispiel きっぷ = kippu (Fahrkarte)."],[a?"Katakana":"Hiragana",a?"ッ":"っ"]]}];
+  if(!a)L.push({ch:"ー",s:"Längenstrich",rows:[["Funktion","Dehnt den Vokal davor, zum Beispiel コーヒー = kōhī (Kaffee)."],["Hinweis","In Hiragana wird die Länge stattdessen mit einem zusätzlichen Vokal geschrieben."]]});
+  return L;
+}
+function sections(t){
+  if(t==="Kanji"){const u=unlockedSet(),ws=k=>JW.filter(w=>w.ch.includes(k));const all=KANJI.map(k=>u.has(k.ch)?{...k,rows:[...k.rows,["Wörter",ws(k.ch).map(w=>`${w.ch} (${w.k}): ${w.de}`).join("<br>")]]}:{ch:k.ch,g:k.g,s:"gesperrt",locked:1,rows:[["Status","Gesperrt. Lerne ein Wort mit diesem Kanji, um es freizuschalten."],["Freischalten über",ws(k.ch).slice(0,3).map(w=>`${w.k}: ${w.de}`).join("<br>")]]});return[1,2].map(g=>{const L=all.filter(x=>x.g===g);return{h:`Klasse ${g}: ${L.filter(x=>!x.locked).length} von ${L.length} freigeschaltet`,items:L}})}
+  const L=KANA.filter(k=>k.t===t);
+  const grid=rows=>rows.flatMap(r=>r.map(n=>n===null?null:kanaItem(L[n])));
+  return[{h:"Grundzeichen",items:grid(LAYOUT.slice(0,10))},{h:"Mit Dakuten und Handakuten",items:grid(LAYOUT.slice(10))},{h:"Kombinationen mit kleinem ya, yu, yo",c3:1,items:yoon(t)},{h:"Sonderzeichen",c3:1,items:special(t)}];
+}
+function refBody(){
+  REF=[];
+  const q=((document.getElementById("q")||{}).value||"").trim().toLowerCase();
+  let secs=sections(TAB);
+  if(TAB==="Kanji"&&q)secs=[{h:"Treffer",items:sections("Kanji").flatMap(x=>x.items).filter(k=>!k.locked&&(k.ch+k.de+k.rows[1][1]+k.rows[2][1]).toLowerCase().includes(q))}];
+  document.getElementById("rf").innerHTML=secs.map(s=>`<p class="sub">${s.h}</p>`+(s.items.length?`<div class="grid${s.c3?" c3":""}">${s.items.map(it=>{if(!it)return`<div class="cell gap"></div>`;REF.push(it);return`<button data-i="${REF.length-1}">${it.locked?`<span class="bl">${it.ch}</span>`:it.ch}<small>${it.s}</small></button>`}).join("")}</div>`:`<p class="sub">Keine Treffer.</p>`)).join("");
+}
+function refView(){
+  $.innerHTML=`<button class="tb" data-home>‹ Zurück</button><h1>Nachschlagen</h1><div class="tabs">${["Hiragana","Katakana","Kanji"].map(t=>`<button data-t="${t}" class="${t===TAB?"on":""}">${t}</button>`).join("")}</div>
+  ${TAB==="Kanji"?`<input class="in" id="q" style="text-align:left;font-size:1rem" placeholder="Suchen: Zeichen, Bedeutung oder Lesung" autocomplete="off" spellcheck="false">`:""}
+  ${TAB==="Kanji"?`<p class="sub">Onyomi ist die chinesische Lesung, meist in Wörtern aus mehreren Kanji. Kunyomi ist die japanische Lesung, meist bei einzelnen Kanji. Der Punkt trennt Stamm und Endung (み.る = Stamm み + Endung る). Ein „…“ steht für weitere, seltenere Lesungen.</p>`:""}
+  <div id="rf"></div>${TAB==="Kanji"?`<p class="sub" style="font-size:.8rem">Quellen: KANJIDIC2 und JMdict (EDRDG, CC BY-SA 4.0), Klasse 1 eingesehen über jisho.org. JLPT-Stufen nach Jonathan Waller, nur für Klasse 1.</p>`:""}<button class="link" id="back">Zurück</button>`;
+  $.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;refView()});
+  const q=document.getElementById("q");if(q)q.oninput=refBody;
+  document.getElementById("rf").onclick=e=>{const b=e.target.closest("button[data-i]");if(b)pop(REF[+b.dataset.i])};
+  document.getElementById("back").onclick=home;
+  refBody();
+}
+function pop(it){
+  const o=document.createElement("div");o.className="ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
+  o.innerHTML=`<div class="pop"><div class="hero ${it.locked?"bl":""}">${it.ch}</div><dl>${it.rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl><button class="pri full" id="x">Schließen</button></div>`;
+  const esc=e=>{if(e.key==="Escape")close()};
+  const close=()=>{o.remove();document.removeEventListener("keydown",esc)};
+  document.addEventListener("keydown",esc);
+  o.onclick=e=>{if(e.target===o)close()};
+  document.body.appendChild(o);
+  const x=o.querySelector("#x");x.onclick=close;x.focus();
+}
+
+const have=i=>S.known[i]||(S.cards[i]&&S.cards[i].box>=1);
+const units=w=>{const o=[];[...w].forEach(c=>{if("ゃゅょャュョ".includes(c)&&o.length)o[o.length-1]+=c;else o.push(c)});return o};
+const uid=u=>{if(u==="ー")return null;if(u==="っ"||u==="ッ")return"s"+u;const p=kid(u[0]);return p?p[0]+u:null};
+const unlocked=x=>!x.req||x.req.every(have);
+function eligible(w){return units(w.ch).every(u=>{const i=uid(u);return!i||have(i)})}
+
+function start(){
+  const now=Date.now();
+  let q=Object.keys(S.cards).filter(i=>S.cards[i].due<=now).sort((a,b)=>S.cards[b].miss-S.cards[a].miss).slice(0,12).map(id=>({id}));
+  const newW=WORDS.filter(w=>!S.cards[w.id]&&eligible(w)).slice(0,2);
+  const newK=LEARN.filter(k=>!S.cards[k.id]&&unlocked(k)).slice(0,3);
+  const uk=unlockedSet();
+  const newJ=JW.filter(x=>!S.cards[x.id]&&eligible({ch:x.k})&&[...x.ch].filter(k=>!uk.has(k)).length<=2).slice(0,2);
+  newJ.concat(newW,newK).forEach(x=>q.push({id:x.id,intro:1}));
+  Q=q;total=q.length;done=0;right=0;UN=[];
+  if(!total){$.innerHTML=`<h1>Alles erledigt</h1><p class="sub">Aktuell ist nichts fällig. Komm später wieder.</p><button class="pri full" id="b">Zur Startseite</button>`;document.getElementById("b").onclick=home;return}
+  next();
+}
+
+function next(){
+  if(!Q.length)return finish();
+  cur=Q.shift();
+  const c=ALL[cur.id];
+  const bar=`<div class="bar"><i style="width:${Math.min(100,done/total*100)}%"></i></div>`;
+  if(cur.intro){
+    const it=c.j?{rows:jRows(c)}:!c.w&&!c.q?(c.y?yoon(c.t).find(i=>i.ch===c.ch):kanaItem(c)):null;
+    const det=it?`<dl class="det">${it.rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`:`<p class="tag"><b>${c.w?c.de:c.info||c.r}</b>${c.w?" ("+c.r+")":""}</p>`;
+    $.innerHTML=`${bar}<div class="card"><p class="tag">Neu</p><div class="hero ${c.w||c.j?"word":""}">${c.ch}</div>${det}</div><button class="pri full" id="n">Merken</button>`;
+    document.getElementById("n").onclick=()=>{S.cards[cur.id]={box:0,due:Date.now(),miss:0};save();Q.push({id:cur.id});total++;next()};
+    return;
+  }
+  const cd=c.j?jq(c):c;
+  const opts=cd.q?shuffle([cd.good,...cd.bad]):c.w?choicesWord(c):choicesKana(c);
+  $.innerHTML=`${bar}<div class="card"><p class="tag">${cd.q||(c.w?"Was heißt das?":c.t)}</p><div class="hero ${c.w||c.j?"word":""}">${cd.hero||c.ch}</div></div>
+  <div class="choices">${opts.map(o=>`<button data-v="${o}">${o}</button>`).join("")}</div><div class="fb" id="fb"></div><div id="nx"></div>`;
+  const correct=cd.q?cd.good:c.w?c.de:c.r;
+  document.querySelector(".choices").onclick=e=>{
+    const b=e.target.closest("button");if(!b||b.disabled)return;
+    document.querySelectorAll(".choices button").forEach(x=>{x.disabled=true;if(x.dataset.v===correct)x.classList.add("ok")});
+    const ub=c.j?unlockedSet():null;
+    const card=S.cards[cur.id]||(S.cards[cur.id]={box:0,miss:0,due:0});
+    const good=b.dataset.v===correct;
+    if(good){card.box=Math.min(card.box+1,6);card.due=Date.now()+INT[card.box]*DAY;right++}
+    else{b.classList.add("bad");card.box=0;card.miss++;card.due=Date.now()+6e4;Q.push({id:cur.id})}
+    done++;if(!good)total++;save();
+    const nu=c.j&&good?[...unlockedSet()].filter(k=>!ub.has(k)):[];UN.push(...nu);
+    document.getElementById("fb").textContent=(c.w?`${c.ch} = ${c.r}`:c.j?`${c.ch} = ${c.k}, ${c.de}`:"")+(nu.length?`  Freigeschaltet: ${nu.join(" ")}`:"");
+    document.getElementById("nx").innerHTML=`<button class="pri full" id="n">Weiter</button>`;
+    const n=document.getElementById("n");let tm;n.onclick=()=>{clearTimeout(tm);next()};n.focus();
+    if(good&&cfg().auto)tm=setTimeout(next,cfg().ms);
+  };
+}
+
+function choicesKana(c){
+  const pool=KANA.filter(k=>k.r!==c.r&&!k.y===!c.y);
+  const sim=k=>c.y&&(k.r[0]===c.r[0]||k.r.slice(-1)===c.r.slice(-1))?1:0;
+  let conf=[];
+  CF.forEach(p=>{if(p.includes(c.ch))[...p].filter(x=>x!==c.ch).forEach(x=>{const k=KANA.find(k=>k.ch===x);if(k&&k.r!==c.r)conf.push(k.r)})});
+  let d=[...new Set(conf)].slice(0,2);
+  for(const k of shuffle(pool).sort((a,b)=>sim(b)-sim(a))){if(d.length>=3)break;if(!d.includes(k.r))d.push(k.r)}
+  return shuffle([c.r,...d]);
+}
+function choicesWord(c){
+  const d=shuffle(WORDS.filter(w=>w.de!==c.de)).slice(0,3).map(w=>w.de);
+  return shuffle([c.de,...d]);
+}
+function finish(){
+  $.innerHTML=`<h1>Geschafft</h1><p class="sub">${right} richtige Antworten bei ${done} Versuchen.</p>${UN.length?`<div class="card"><b>Neue Kanji freigeschaltet</b><div class="hero word" style="margin:8px 0 0">${UN.join(" ")}</div></div>`:""}
+  <button class="pri full" id="a">Noch eine Runde</button><button class="full" id="b">Zur Startseite</button>`;
+  document.getElementById("a").onclick=start;document.getElementById("b").onclick=home;
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-home]"))home();else if(e.target.closest("[data-result]"))resultView()});
+home();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
