@@ -1,6 +1,6 @@
 // Service Worker: macht die App offline nutzbar.
 // Beim Update der App die Versionsnummer erhöhen (v1 -> v2), dann wird der Cache erneuert.
-const CACHE = "kana-trainer-v1";
+const CACHE = "kana-trainer-v2";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", e => {

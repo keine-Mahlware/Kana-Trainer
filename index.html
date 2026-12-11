@@ -88,6 +88,13 @@ ruby rt{font-size:.32em;color:var(--mut);font-weight:400;letter-spacing:0}
 .wl li{display:flex;gap:14px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)}
 .wc{font-size:2rem;min-width:3.4rem;text-align:center}
 .wl small{color:var(--mut)}
+.spk{flex:0 0 56px;display:flex;align-items:center;justify-content:center;padding:0}
+.spkb{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 12px;min-height:44px;padding:8px 16px}
+.hero.sent{font-size:1.9rem;line-height:1.7}
+.in.ok{border-color:var(--ok);outline:2px solid var(--ok)}
+.in.bad{border-color:var(--bad);outline:2px solid var(--bad)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:90vw;transition:opacity .25s,transform .25s;pointer-events:none;z-index:30;font-size:.95rem}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -132,16 +139,19 @@ function home(){
   const due=ids.filter(i=>S.cards[i].due<=now).length;
   const solid=ids.filter(i=>S.cards[i].box>=3).length;
   const ku=unlockedSet().size;
+  const weak=ids.filter(i=>S.cards[i].miss>0&&ALL[i]).length;
   const lt=S.tests&&S.tests[S.tests.length-1];
   $.innerHTML=`<h1>Kana-Trainer</h1><p class="sub">Zeichen und Wörter, mit Wiederholung.</p>
   <div class="card stats"><div><b>${ids.length}</b><span>Karten</span></div><div><b>${due}</b><span>fällig</span></div><div><b>${solid}</b><span>sicher</span></div><div><b>${ku}</b><span>Kanji</span></div></div>
   <button class="pri full" id="go">Üben starten</button>
+  ${weak?`<button class="full" id="weak">Schwächen üben (${weak})</button>`:""}
   <button class="full" id="test">${lt?"Kana-Test wiederholen":"Kana-Test machen"}</button>
   ${lt?`<p class="sub" style="text-align:center">Letzter Test: ${lt.score} von ${lt.total} am ${new Date(lt.date).toLocaleDateString("de-DE")}</p>`:""}
   <button class="full" id="ref">Nachschlagen</button>
   <button class="full" id="cfg">Einstellungen</button>
   <button class="link" id="bk">Sichern und wiederherstellen</button><br><button class="link" id="reset">Fortschritt zurücksetzen</button>`;
-  document.getElementById("go").onclick=start;
+  document.getElementById("go").onclick=()=>start();
+  const wk=document.getElementById("weak");if(wk)wk.onclick=()=>start("weak");
   document.getElementById("test").onclick=testView;
   document.getElementById("bk").onclick=backup;
   document.getElementById("ref").onclick=refView;
@@ -219,19 +229,37 @@ function resultView(){
     const c=ALL[b.dataset.w],w=(t.wrong||[]).find(x=>x[0]===c.id),ok=res[c.id]===true;
     const it=c.y?yoon(c.t).find(i=>i.ch===c.ch):kanaItem(c);
     const rows=ok?[["Ergebnis","Richtig beantwortet"],["Lesung",c.r]]:[["Deine Antwort",w?(w[1]?esc(w[1]):"nicht gewusst"):"nicht gespeichert"],["Richtig",`<b>${c.r}</b>`]];
-    pop({ch:c.ch,rows:[...rows,...it.rows.slice(1)]});
+    pop({ch:c.ch,say:c.ch,rows:[...rows,...it.rows.slice(1)]});
   });
 }
 
 const cfg=()=>S.set||(S.set={auto:false,ms:500});
+const SPK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function toast(m){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),4000)}
+function speak(t){
+  const sy=window.speechSynthesis;
+  if(!sy||!window.SpeechSynthesisUtterance){toast("Dieser Browser kann nicht vorlesen.");return}
+  const vs=sy.getVoices(),v=vs.find(x=>/^ja/i.test(x.lang));
+  if(vs.length&&!v){toast("Keine japanische Stimme gefunden. Installiere sie in den Systemeinstellungen unter Text-in-Sprache.");return}
+  sy.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=.85;if(v)u.voice=v;sy.speak(u);
+}
+const say=c=>c.j?c.k:c.z?c.ka.replace(/ /g,""):c.q?"":c.ch;
+const hc=c=>c.z?"sent":c.w||c.j?"word":"";
+const nr=x=>x.toLowerCase().replace(/[’'\s-]/g,"").replace(/ā/g,"a").replace(/ī/g,"i").replace(/ē/g,"e").replace(/ū|uu/g,"u").replace(/ō|ou|oo/g,"o").replace(/sy/g,"sh").replace(/ty/g,"ch").replace(/zy|jy/g,"j").replace(/si/g,"shi").replace(/ti/g,"chi").replace(/tu/g,"tsu").replace(/hu/g,"fu").replace(/zi|di/g,"ji").replace(/du/g,"zu");
+const eqR=(v,r)=>nr(v)===nr(r);
+let WEAK=false;
 function settingsView(){
   const st=cfg();
-  $.innerHTML=`<button class="tb" data-home>‹ Zurück</button><h1>Einstellungen</h1>
-  <div class="card"><div class="row" style="align-items:center"><div style="flex:3"><b>Automatisch weiter</b><p class="sub" style="margin:4px 0 0">Nach einer richtigen Antwort geht es von selbst zur nächsten Karte. Bei falschen Antworten bleibt die Lösung stehen, bis du weitertippst.</p></div><button role="switch" id="sw" aria-checked="${st.auto}" class="${st.auto?"pri":""}">${st.auto?"An":"Aus"}</button></div></div>
-  <div class="card"><b>Tempo</b><div class="tabs" style="margin:10px 0 0">${[[250,"Sofort"],[500,"Schnell"],[900,"Normal"],[1500,"Ruhig"]].map(([ms,l])=>`<button data-ms="${ms}" class="${st.ms===ms?"on":""}">${l}</button>`).join("")}</div><p class="sub" style="margin:8px 0 0">So lange bleibt die richtige Antwort sichtbar.</p></div>`;
-  const sw=document.getElementById("sw");
-  sw.onclick=()=>{st.auto=!st.auto;save();sw.textContent=st.auto?"An":"Aus";sw.classList.toggle("pri",st.auto);sw.setAttribute("aria-checked",st.auto)};
+  const row=(t,d,id,on)=>`<div class="card"><div class="row" style="align-items:center"><div style="flex:3"><b>${t}</b><p class="sub" style="margin:4px 0 0">${d}</p></div><button role="switch" id="${id}" aria-checked="${!!on}" class="${on?"pri":""}">${on?"An":"Aus"}</button></div></div>`;
+  $.innerHTML=`<button class="tb" data-home>‹ Zurück</button><h1>Einstellungen</h1>`
+   +row("Automatisch weiter","Nach einer richtigen Antwort geht es von selbst zur nächsten Karte. Bei falschen Antworten bleibt die Lösung stehen, bis du weitertippst.","sw",st.auto)
+   +`<div class="card"><b>Tempo</b><div class="tabs" style="margin:10px 0 0">${[[250,"Sofort"],[500,"Schnell"],[900,"Normal"],[1500,"Ruhig"]].map(([ms,l])=>`<button data-ms="${ms}" class="${st.ms===ms?"on":""}">${l}</button>`).join("")}</div><p class="sub" style="margin:8px 0 0">So lange bleibt die richtige Antwort sichtbar.</p></div>`
+   +row("Lesung eintippen","Statt aus vier Antworten zu wählen, tippst du die Lesung in Romaji ein. Das gilt für Zeichen, Wörter und die Lesung von Kanji-Wörtern. Bedeutungen und Sätze bleiben Auswahlfragen.","ty",st.type)
+   +row("Nach der Antwort vorlesen","Die richtige Lesung wird mit der Sprachausgabe deines Handys abgespielt. Dafür muss eine japanische Stimme installiert sein.","sy",st.say)
+   +`<button class="full" id="tv">Stimme testen</button>`;
+  [["sw","auto"],["ty","type"],["sy","say"]].forEach(([id,k])=>{const b=document.getElementById(id);b.onclick=()=>{st[k]=!st[k];save();b.textContent=st[k]?"An":"Aus";b.classList.toggle("pri",st[k]);b.setAttribute("aria-checked",st[k])}});
   $.querySelectorAll("[data-ms]").forEach(b=>b.onclick=()=>{st.ms=+b.dataset.ms;save();$.querySelectorAll("[data-ms]").forEach(x=>x.classList.toggle("on",x===b))});
+  document.getElementById("tv").onclick=()=>speak("こんにちは");
 }
 function backup(){
   $.innerHTML=`<button class="tb" data-home>‹ Zurück</button><h1>Sichern</h1><p class="sub">Dein Fortschritt liegt nur in diesem Browser. Kopiere den Text unten und bewahre ihn auf, zum Beispiel in einer Notiz. Zum Wiederherstellen fügst du ihn hier ein.</p>
@@ -247,6 +275,7 @@ const NOTE={"を":"Wird wie „o“ gesprochen und steht fast nur als Partikel."
 const HR={};KANA.filter(k=>k.t==="Hiragana").forEach(k=>HR[k.ch]=k.r);
 const rom=s=>{const t=[...s].map(c=>c>="ァ"&&c<="ヶ"?hira(c):c);let o="",dbl=0;
   for(let i=0;i<t.length;i++){let c=t[i];if(c==="っ"){dbl=1;continue}
+    if(c==="ー"){o=o.replace(/[aiueo]$/,m=>({a:"ā",i:"ī",u:"ū",e:"ē",o:"ō"}[m]));continue}
     if(t[i+1]&&"ゃゅょ".includes(t[i+1]))c+=t[++i];
     let r=HR[c];if(r===undefined)r=c==="ー"?"":c;
     if(dbl&&r){r=(r[0]==="c"?"t":r[0])+r;dbl=0}
@@ -260,6 +289,12 @@ JW.forEach(x=>ALL[x.id]=x);
 const KJ={};KANJI.forEach(k=>KJ[k.ch]=k);
 const unlockedSet=()=>{const u=new Set();Object.keys(S.cards).forEach(id=>{if(id[0]==="j"&&S.cards[id].box>=1&&ALL[id])[...ALL[id].ch].forEach(k=>u.add(k))});return u};
 const jRows=c=>{const u=unlockedSet();return[["Lesung",`${c.k} (${c.r})`],["Bedeutung",c.de],...[...c.ch].filter(k=>KJ[k]).map(k=>{const j=KJ[k];return[k+(u.has(k)?"":" (neu)"),`${j.de}<br>Onyomi (chinesische Lesung): ${j.rows[1][1]}<br>Kunyomi (japanische Lesung): ${j.rows[2][1]}`]}),["Onyomi und Kunyomi","Onyomi ist die aus dem Chinesischen stammende Lesung und steckt meist in Wörtern aus mehreren Kanji, zum Beispiel 学校 = がっこう. Kunyomi ist die ursprünglich japanische Lesung und steht oft bei einzelnen Kanji mit Endung, zum Beispiel 見る = みる. Der Punkt trennt Stamm und Endung: み.る = Stamm み + Endung る."]]};
+const PART={"は":"wa","を":"o","へ":"e"};
+const sRom=ka=>ka.split(" ").map(t=>PART[t]||rom(t).replace(/ou|oo/g,"ō").replace(/uu/g,"ū")).join(" ").replace(/。/g,".").replace(/、/g,",").replace(/？/g,"?").replace("konnichiha","konnichiwa").replace("konbanha","konbanwa");
+const SENT=("これ は ねこ です。||Das ist eine Katze.;あれ は いぬ です。||Das dort ist ein Hund.;わたし は がくせい です。||Ich bin Student.;あなた は せんせい です か？||Sind Sie Lehrer?;ねこ が います。||Es gibt eine Katze.;いぬ が すき です。||Ich mag Hunde.;みず を のみます。||Ich trinke Wasser.;コーヒー を のみます。||Ich trinke Kaffee.;パン を たべます。||Ich esse Brot.;ごはん を たべます。||Ich esse Reis.;ほん を よみます。||Ich lese ein Buch.;えき に いきます。||Ich gehe zum Bahnhof.;がっこう に いきます。||Ich gehe zur Schule.;これ は ほん です。||Das ist ein Buch.;それ は わたし の かさ です。||Das ist mein Regenschirm.;この ほん は おもしろい です。||Dieses Buch ist interessant.;きょう は あめ です。||Heute ist Regenwetter.;きょう は いい てんき です。||Heute ist schönes Wetter.;あした は やすみ です。||Morgen ist frei.;おちゃ を ください。||Tee, bitte.;みず を ください。||Wasser, bitte.;ありがとう ございます。||Vielen Dank.;おはよう ございます。||Guten Morgen.;こんにちは。||Guten Tag.;こんばんは。||Guten Abend.;さようなら。||Auf Wiedersehen.;おやすみ なさい。||Gute Nacht.;わたし は すし が すき です。||Ich mag Sushi.;ともだち は がくせい です。||Mein Freund ist Student.;かれ は せんせい です。||Er ist Lehrer.;かのじょ は いしゃ です。||Sie ist Ärztin.;まど を あけます。||Ich öffne das Fenster.;でんわ を かけます。||Ich telefoniere.;あさ ごはん を たべます。||Ich frühstücke.;まいにち がっこう に いきます。||Ich gehe jeden Tag zur Schule.;あした ともだち に あいます。||Morgen treffe ich einen Freund.;テレビ を みます。||Ich sehe fern.;おんがく を ききます。||Ich höre Musik.;ここ は どこ です か？||Wo ist das hier?;トイレ は どこ です か？||Wo ist die Toilette?;これ は いくら です か？||Wie viel kostet das?;それ は なん です か？||Was ist das?;なまえ は なん です か？||Wie heißt du?;わたし の なまえ は たなか です。||Mein Name ist Tanaka.;はじめまして。||Freut mich, dich kennenzulernen.;よろしく おねがいします。||Auf gute Zusammenarbeit.;すみません。||Entschuldigung.;ごめん なさい。||Es tut mir leid.;いただきます。||Guten Appetit.;ごちそうさま でした。||Danke für das Essen.;いってきます。||Ich gehe los.;ただいま。||Ich bin zurück.;おかえり なさい。||Willkommen zurück.;おげんき です か？||Wie geht es Ihnen?;はい、げんき です。||Ja, mir geht es gut.;いいえ、ちがいます。||Nein, das stimmt nicht.;わかりません。||Ich verstehe nicht.;もう いちど おねがいします。||Noch einmal, bitte.;ゆっくり はなして ください。||Bitte sprechen Sie langsam.;わたし は 学生 です。|わたし は がくせい です。|Ich bin Student.;先生 は 日本 の 人 です。|せんせい は にほん の ひと です。|Der Lehrer ist Japaner.;今日 は いい 天気 です。|きょう は いい てんき です。|Heute ist schönes Wetter.;学校 は 山 の 中 に あります。|がっこう は やま の なか に あります。|Die Schule liegt in den Bergen.;毎日 学校 に 行きます。|まいにち がっこう に いきます。|Ich gehe jeden Tag zur Schule.;本 を 読みます。|ほん を よみます。|Ich lese ein Buch.;明日 友人 に 会います。|あした ゆうじん に あいます。|Morgen treffe ich einen Freund.;電話 を かけます。|でんわ を かけます。|Ich telefoniere.;十 時 に 行きます。|じゅうじ に いきます。|Ich gehe um zehn Uhr.;父 と 母 は 先生 です。|ちち と はは は せんせい です。|Mein Vater und meine Mutter sind Lehrer.;空 が 青い です。|そら が あおい です。|Der Himmel ist blau.;山 に 雪 が あります。|やま に ゆき が あります。|Auf dem Berg liegt Schnee.;森 の 中 に 鳥 が います。|もり の なか に とり が います。|Im Wald sind Vögel.;魚 を 食べます。|さかな を たべます。|Ich esse Fisch.;名前 は 田中 です。|なまえ は たなか です。|Mein Name ist Tanaka.").split(";").map(x=>{const [ch,k0,de]=x.split("|");return{ch,ka:k0||ch,de}});
+SENT.forEach(x=>{x.id="t"+x.ch;x.r=sRom(x.ka);x.z=1;ALL[x.id]=x});
+const sOK=(x,uk)=>eligible({ch:x.ka})&&[...x.ch].filter(c=>KJ[c]).every(c=>uk.has(c));
+function sq(c){const bad=[];for(const x of shuffle(SENT.filter(x=>x.id!==c.id))){if(x.de!==c.de&&!bad.includes(x.de))bad.push(x.de);if(bad.length>=3)break}return{...c,q:"Was bedeutet der Satz?",good:c.de,bad}}
 function jq(c){
   const box=(S.cards[c.id]||{box:0}).box,others=JW.filter(x=>x.id!==c.id),bad=[];
   if(box%2===0){
@@ -278,13 +313,13 @@ function kanaItem(k){
   const rows=[["Lesung",k.r],[a?"Katakana":"Hiragana",a?kat(k.ch):base]];
   if(NOTE[base])rows.push(["Hinweis",NOTE[base]]);
   if(ex)rows.push(["Beispielwörter",ex]);
-  return{ch:k.ch,s:k.r,rows};
+  return{ch:k.ch,s:k.r,say:k.ch,rows};
 }
 function yoon(t){
   const a=t==="Hiragana",f=c=>a?c:kat(c),out=[];
   [..."きしちにひみりぎじびぴ"].forEach(b=>YV.forEach(([sm,v])=>{
     const r=YB[b]+v;
-    out.push({ch:f(b)+f(sm),s:r,rows:[["Lesung",r],["Aufbau",`${f(b)} + kleines ${f(sm)}`],[a?"Katakana":"Hiragana",a?kat(b)+kat(sm):b+sm]]});
+    out.push({ch:f(b)+f(sm),s:r,say:f(b)+f(sm),rows:[["Lesung",r],["Aufbau",`${f(b)} + kleines ${f(sm)}`],[a?"Katakana":"Hiragana",a?kat(b)+kat(sm):b+sm]]});
   }));
   return out;
 }
@@ -320,7 +355,7 @@ function refView(){
 }
 function pop(it){
   const o=document.createElement("div");o.className="ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
-  o.innerHTML=`<div class="pop"><div class="hero ${it.locked?"bl":""}">${it.ch}</div><dl>${it.rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl><button class="pri full" id="x">Schließen</button></div>`;
+  o.innerHTML=`<div class="pop"><div class="hero ${it.locked?"bl":""}">${it.ch}</div>${it.say?`<button class="spkb" data-say="${it.say}">${SPK} Anhören</button>`:""}<dl>${it.rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl><button class="pri full" id="x">Schließen</button></div>`;
   const esc=e=>{if(e.key==="Escape")close()};
   const close=()=>{o.remove();document.removeEventListener("keydown",esc)};
   document.addEventListener("keydown",esc);
@@ -335,17 +370,41 @@ const uid=u=>{if(u==="ー")return null;if(u==="っ"||u==="ッ")return"s"+u;const
 const unlocked=x=>!x.req||x.req.every(have);
 function eligible(w){return units(w.ch).every(u=>{const i=uid(u);return!i||have(i)})}
 
-function start(){
-  const now=Date.now();
-  let q=Object.keys(S.cards).filter(i=>S.cards[i].due<=now).sort((a,b)=>S.cards[b].miss-S.cards[a].miss).slice(0,12).map(id=>({id}));
-  const newW=WORDS.filter(w=>!S.cards[w.id]&&eligible(w)).slice(0,2);
-  const newK=LEARN.filter(k=>!S.cards[k.id]&&unlocked(k)).slice(0,3);
-  const uk=unlockedSet();
-  const newJ=JW.filter(x=>!S.cards[x.id]&&eligible({ch:x.k})&&[...x.ch].filter(k=>!uk.has(k)).length<=2).slice(0,2);
-  newJ.concat(newW,newK).forEach(x=>q.push({id:x.id,intro:1}));
+function start(mode){
+  WEAK=mode==="weak";const now=Date.now();let q;
+  if(WEAK){
+    q=Object.keys(S.cards).filter(i=>S.cards[i].miss>0&&ALL[i]).sort((a,b)=>S.cards[b].miss-S.cards[a].miss||S.cards[a].box-S.cards[b].box).slice(0,15).map(id=>({id}));
+  }else{
+    q=Object.keys(S.cards).filter(i=>S.cards[i].due<=now&&ALL[i]).sort((a,b)=>S.cards[b].miss-S.cards[a].miss).slice(0,12).map(id=>({id}));
+    const newW=WORDS.filter(w=>!S.cards[w.id]&&eligible(w)).slice(0,2);
+    const newK=LEARN.filter(k=>!S.cards[k.id]&&unlocked(k)).slice(0,3);
+    const uk=unlockedSet();
+    const newJ=JW.filter(x=>!S.cards[x.id]&&eligible({ch:x.k})&&[...x.ch].filter(k=>!uk.has(k)).length<=2).slice(0,2);
+    const newT=SENT.filter(x=>!S.cards[x.id]&&sOK(x,uk)).slice(0,1);
+    newJ.concat(newW,newK,newT).forEach(x=>q.push({id:x.id,intro:1}));
+  }
   Q=q;total=q.length;done=0;right=0;UN=[];
-  if(!total){$.innerHTML=`<h1>Alles erledigt</h1><p class="sub">Aktuell ist nichts fällig. Komm später wieder.</p><button class="pri full" id="b">Zur Startseite</button>`;document.getElementById("b").onclick=home;return}
+  if(!total){$.innerHTML=`<h1>${WEAK?"Keine Schwächen":"Alles erledigt"}</h1><p class="sub">${WEAK?"Aktuell ist keine Karte als Schwäche markiert. Fehler, die du beim Üben machst, erscheinen hier.":"Aktuell ist nichts fällig. Komm später wieder."}</p><button class="pri full" id="b">Zur Startseite</button>`;document.getElementById("b").onclick=home;return}
   next();
+}
+
+function grade(c,good){
+  const ub=c.j?unlockedSet():null;
+  const card=S.cards[c.id]||(S.cards[c.id]={box:0,miss:0,due:0});
+  if(good){card.box=Math.min(card.box+1,6);card.due=Date.now()+INT[card.box]*DAY;right++;if(WEAK)card.miss=Math.max(0,card.miss-1)}
+  else{card.box=0;card.miss++;card.due=Date.now()+6e4;Q.push({id:c.id})}
+  done++;if(!good)total++;save();
+  const nu=c.j&&good?[...unlockedSet()].filter(k=>!ub.has(k)):[];UN.push(...nu);
+  return nu;
+}
+function after(c,good,nu,pre){
+  const info=c.w?`${c.ch} = ${c.r} (${c.de})`:c.j?`${c.ch} = ${c.k}, ${c.de}`:c.z?`${c.ka}<br>${c.r}`:"";
+  document.getElementById("fb").innerHTML=[pre,info,nu.length?`Freigeschaltet: ${nu.join(" ")}`:""].filter(Boolean).join("<br>");
+  const t=say(c);
+  document.getElementById("nx").innerHTML=`<div class="row">${t?`<button class="spk" data-say="${t}" aria-label="Anhören">${SPK}</button>`:""}<button class="pri" id="n">Weiter</button></div>`;
+  const n=document.getElementById("n");let tm;n.onclick=()=>{clearTimeout(tm);next()};n.focus();
+  if(cfg().say&&t)speak(t);
+  if(good&&cfg().auto)tm=setTimeout(next,cfg().ms);
 }
 
 function next(){
@@ -353,32 +412,43 @@ function next(){
   cur=Q.shift();
   const c=ALL[cur.id];
   const bar=`<div class="bar"><i style="width:${Math.min(100,done/total*100)}%"></i></div>`;
+  const sayT=say(c);
   if(cur.intro){
-    const it=c.j?{rows:jRows(c)}:!c.w&&!c.q?(c.y?yoon(c.t).find(i=>i.ch===c.ch):kanaItem(c)):null;
+    const it=c.j?{rows:jRows(c)}:c.z?{rows:[["Lesung",c.ka],["Romaji",c.r],["Bedeutung",c.de]]}:!c.w&&!c.q?(c.y?yoon(c.t).find(i=>i.ch===c.ch):kanaItem(c)):null;
     const det=it?`<dl class="det">${it.rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`:`<p class="tag"><b>${c.w?c.de:c.info||c.r}</b>${c.w?" ("+c.r+")":""}</p>`;
-    $.innerHTML=`${bar}<div class="card"><p class="tag">Neu</p><div class="hero ${c.w||c.j?"word":""}">${c.ch}</div>${det}</div><button class="pri full" id="n">Merken</button>`;
+    const sp=sayT?`<button class="spkb" data-say="${sayT}">${SPK} Anhören</button>`:"";
+    $.innerHTML=`${bar}<div class="card"><p class="tag">Neu</p><div class="hero ${hc(c)}">${c.ch}</div>${sp}${det}</div><button class="pri full" id="n">Merken</button>`;
     document.getElementById("n").onclick=()=>{S.cards[cur.id]={box:0,due:Date.now(),miss:0};save();Q.push({id:cur.id});total++;next()};
+    if(cfg().say&&sayT)speak(sayT);
     return;
   }
-  const cd=c.j?jq(c):c;
+  const cd=c.j?jq(c):c.z?sq(c):c;
+  const typed=!!cfg().type&&(c.j?cd.q==="Wie liest man das?":!(c.z||c.q));
+  const tag=cd.q||(c.w?(typed?"Wie liest man das?":"Was heißt das?"):c.t);
+  const head=`${bar}<div class="card"><p class="tag">${tag}</p><div class="hero ${hc(c)}">${cd.hero||c.ch}</div></div>`;
+  if(typed){
+    $.innerHTML=`${head}<input class="in" id="a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Romaji"><div class="fb" id="fb"></div><div id="nx"><button class="pri full" id="ck">Prüfen</button><button class="link" id="sk">Weiß ich nicht</button></div>`;
+    const a=document.getElementById("a");a.focus();
+    const go=skip=>{
+      const v=a.value;if(!skip&&!v.trim())return;
+      const good=!skip&&(c.j||c.w?eqR(v,c.r):match(v,c));
+      a.disabled=true;a.classList.add(good?"ok":"bad");
+      after(c,good,grade(c,good),good?"":`Richtig: ${c.r}`);
+    };
+    a.onkeydown=e=>{if(e.key==="Enter")go()};
+    document.getElementById("ck").onclick=()=>go();
+    document.getElementById("sk").onclick=()=>go(true);
+    return;
+  }
   const opts=cd.q?shuffle([cd.good,...cd.bad]):c.w?choicesWord(c):choicesKana(c);
-  $.innerHTML=`${bar}<div class="card"><p class="tag">${cd.q||(c.w?"Was heißt das?":c.t)}</p><div class="hero ${c.w||c.j?"word":""}">${cd.hero||c.ch}</div></div>
-  <div class="choices">${opts.map(o=>`<button data-v="${o}">${o}</button>`).join("")}</div><div class="fb" id="fb"></div><div id="nx"></div>`;
+  $.innerHTML=`${head}<div class="choices">${opts.map(o=>`<button data-v="${o}">${o}</button>`).join("")}</div><div class="fb" id="fb"></div><div id="nx"></div>`;
   const correct=cd.q?cd.good:c.w?c.de:c.r;
   document.querySelector(".choices").onclick=e=>{
     const b=e.target.closest("button");if(!b||b.disabled)return;
     document.querySelectorAll(".choices button").forEach(x=>{x.disabled=true;if(x.dataset.v===correct)x.classList.add("ok")});
-    const ub=c.j?unlockedSet():null;
-    const card=S.cards[cur.id]||(S.cards[cur.id]={box:0,miss:0,due:0});
     const good=b.dataset.v===correct;
-    if(good){card.box=Math.min(card.box+1,6);card.due=Date.now()+INT[card.box]*DAY;right++}
-    else{b.classList.add("bad");card.box=0;card.miss++;card.due=Date.now()+6e4;Q.push({id:cur.id})}
-    done++;if(!good)total++;save();
-    const nu=c.j&&good?[...unlockedSet()].filter(k=>!ub.has(k)):[];UN.push(...nu);
-    document.getElementById("fb").textContent=(c.w?`${c.ch} = ${c.r}`:c.j?`${c.ch} = ${c.k}, ${c.de}`:"")+(nu.length?`  Freigeschaltet: ${nu.join(" ")}`:"");
-    document.getElementById("nx").innerHTML=`<button class="pri full" id="n">Weiter</button>`;
-    const n=document.getElementById("n");let tm;n.onclick=()=>{clearTimeout(tm);next()};n.focus();
-    if(good&&cfg().auto)tm=setTimeout(next,cfg().ms);
+    if(!good)b.classList.add("bad");
+    after(c,good,grade(c,good),"");
   };
 }
 
@@ -398,9 +468,9 @@ function choicesWord(c){
 function finish(){
   $.innerHTML=`<h1>Geschafft</h1><p class="sub">${right} richtige Antworten bei ${done} Versuchen.</p>${UN.length?`<div class="card"><b>Neue Kanji freigeschaltet</b><div class="hero word" style="margin:8px 0 0">${UN.join(" ")}</div></div>`:""}
   <button class="pri full" id="a">Noch eine Runde</button><button class="full" id="b">Zur Startseite</button>`;
-  document.getElementById("a").onclick=start;document.getElementById("b").onclick=home;
+  document.getElementById("a").onclick=()=>start(WEAK?"weak":"");document.getElementById("b").onclick=home;
 }
-document.addEventListener("click",e=>{if(e.target.closest("[data-home]"))home();else if(e.target.closest("[data-result]"))resultView()});
+document.addEventListener("click",e=>{const sp=e.target.closest("[data-say]");if(sp){speak(sp.dataset.say);return}if(e.target.closest("[data-home]"))home();else if(e.target.closest("[data-result]"))resultView()});
 home();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
