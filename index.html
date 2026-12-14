@@ -10,12 +10,12 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#f2f4f7;--card:#fff;--fg:#151c28;--mut:#5b6678;--ac:#25458c;--acfg:#fff;--bd:#d9dee7;--ok:#1f7a4d;--bad:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141d;--card:#182030;--fg:#e8ecf3;--mut:#9aa6bb;--ac:#8fb0ff;--acfg:#0f141d;--bd:#2b3650;--ok:#58c88d;--bad:#ff8a80;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f141d;--card:#182030;--fg:#e8ecf3;--mut:#9aa6bb;--ac:#8fb0ff;--acfg:#0f141d;--bd:#2b3650;--ok:#58c88d;--bad:#ff8a80;color-scheme:dark}
+:root{--bg:#f6f3f7;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cdefs%3E%3Cg id='f'%3E%3Cpath id='p' d='M0 0C-6-3-9-11-3.2-14Q0-11.5 3.2-14C9-11 6-3 0 0Z' fill='%23f08fb0'/%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3Ccircle r='2.3' fill='%23e0527f'/%3E%3C/g%3E%3C/defs%3E%3Cg opacity='0.26'%3E%3Cuse href='%23f' transform='translate(28 34) rotate(12) scale(1.0)'/%3E%3Cuse href='%23f' transform='translate(122 22) rotate(40) scale(0.7)'/%3E%3Cuse href='%23f' transform='translate(150 98) rotate(70) scale(1.15)'/%3E%3Cuse href='%23f' transform='translate(72 122) rotate(25) scale(0.8)'/%3E%3Cuse href='%23f' transform='translate(18 150) rotate(55) scale(0.6)'/%3E%3Cuse href='%23p' transform='translate(96 64) rotate(120) scale(0.8)'/%3E%3Cuse href='%23p' transform='translate(50 84) rotate(200) scale(0.6)'/%3E%3Cuse href='%23p' transform='translate(160 150) rotate(300) scale(0.7)'/%3E%3Cuse href='%23p' transform='translate(112 162) rotate(20) scale(0.5)'/%3E%3C/g%3E%3C/svg%3E");--bl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-15 -15 30 30'%3E%3Cdefs%3E%3Cg id='f'%3E%3Cpath id='p' d='M0 0C-6-3-9-11-3.2-14Q0-11.5 3.2-14C9-11 6-3 0 0Z' fill='%23f4a3bd'/%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3Ccircle r='2.3' fill='%23d94d7a'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23f'/%3E%3C/svg%3E");--card:#fff;--fg:#151c28;--mut:#5b6678;--ac:#25458c;--acfg:#fff;--bd:#d9dee7;--ok:#1f7a4d;--bad:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141d;--card:#182030;--fg:#e8ecf3;--mut:#9aa6bb;--ac:#8fb0ff;--acfg:#0f141d;--bd:#2b3650;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cdefs%3E%3Cg id='f'%3E%3Cpath id='p' d='M0 0C-6-3-9-11-3.2-14Q0-11.5 3.2-14C9-11 6-3 0 0Z' fill='%23e07aa3'/%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3Ccircle r='2.3' fill='%23e07aa3'/%3E%3C/g%3E%3C/defs%3E%3Cg opacity='0.1'%3E%3Cuse href='%23f' transform='translate(28 34) rotate(12) scale(1.0)'/%3E%3Cuse href='%23f' transform='translate(122 22) rotate(40) scale(0.7)'/%3E%3Cuse href='%23f' transform='translate(150 98) rotate(70) scale(1.15)'/%3E%3Cuse href='%23f' transform='translate(72 122) rotate(25) scale(0.8)'/%3E%3Cuse href='%23f' transform='translate(18 150) rotate(55) scale(0.6)'/%3E%3Cuse href='%23p' transform='translate(96 64) rotate(120) scale(0.8)'/%3E%3Cuse href='%23p' transform='translate(50 84) rotate(200) scale(0.6)'/%3E%3Cuse href='%23p' transform='translate(160 150) rotate(300) scale(0.7)'/%3E%3Cuse href='%23p' transform='translate(112 162) rotate(20) scale(0.5)'/%3E%3C/g%3E%3C/svg%3E");--bl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-15 -15 30 30'%3E%3Cdefs%3E%3Cg id='f'%3E%3Cpath id='p' d='M0 0C-6-3-9-11-3.2-14Q0-11.5 3.2-14C9-11 6-3 0 0Z' fill='%23f4a3bd'/%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3Ccircle r='2.3' fill='%23d94d7a'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23f'/%3E%3C/svg%3E");--ok:#58c88d;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141d;--card:#182030;--fg:#e8ecf3;--mut:#9aa6bb;--ac:#8fb0ff;--acfg:#0f141d;--bd:#2b3650;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cdefs%3E%3Cg id='f'%3E%3Cpath id='p' d='M0 0C-6-3-9-11-3.2-14Q0-11.5 3.2-14C9-11 6-3 0 0Z' fill='%23e07aa3'/%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3Ccircle r='2.3' fill='%23e07aa3'/%3E%3C/g%3E%3C/defs%3E%3Cg opacity='0.1'%3E%3Cuse href='%23f' transform='translate(28 34) rotate(12) scale(1.0)'/%3E%3Cuse href='%23f' transform='translate(122 22) rotate(40) scale(0.7)'/%3E%3Cuse href='%23f' transform='translate(150 98) rotate(70) scale(1.15)'/%3E%3Cuse href='%23f' transform='translate(72 122) rotate(25) scale(0.8)'/%3E%3Cuse href='%23f' transform='translate(18 150) rotate(55) scale(0.6)'/%3E%3Cuse href='%23p' transform='translate(96 64) rotate(120) scale(0.8)'/%3E%3Cuse href='%23p' transform='translate(50 84) rotate(200) scale(0.6)'/%3E%3Cuse href='%23p' transform='translate(160 150) rotate(300) scale(0.7)'/%3E%3Cuse href='%23p' transform='translate(112 162) rotate(20) scale(0.5)'/%3E%3C/g%3E%3C/svg%3E");--bl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-15 -15 30 30'%3E%3Cdefs%3E%3Cg id='f'%3E%3Cpath id='p' d='M0 0C-6-3-9-11-3.2-14Q0-11.5 3.2-14C9-11 6-3 0 0Z' fill='%23f4a3bd'/%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3Ccircle r='2.3' fill='%23d94d7a'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23f'/%3E%3C/svg%3E");--ok:#58c88d;--bad:#ff8a80;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 "Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+body{margin:0;background:var(--bg) var(--pat) 0 0/180px 180px repeat;color:var(--fg);font:17px/1.5 "Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
 main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
 h1{font-size:1.5rem;margin:0 0 4px}
 p.sub{color:var(--mut);margin:0 0 20px}
@@ -37,7 +37,7 @@ button.pri{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-we
 .choices button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
 .bar{height:6px;background:var(--bd);border-radius:3px;margin-bottom:16px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ac);transition:width .2s}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:16px}
 .grid button{padding:8px 0;min-height:52px;font-size:1.4rem;line-height:1.1}
 .grid button small{display:block;font-size:.65rem;color:var(--mut)}
 .grid button.on{background:var(--ac);color:var(--acfg);border-color:var(--ac)}
@@ -68,7 +68,8 @@ button:active:not(:disabled){transform:scale(.97)}
 .tabs{display:flex;gap:6px;margin-bottom:14px}
 .tabs button{flex:1;padding:8px 4px;min-height:44px}
 .tabs button.on{background:var(--ac);color:var(--acfg);border-color:var(--ac)}
-.grid.c3{grid-template-columns:repeat(3,1fr)}
+.grid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid>*{min-width:0}
 .grid button small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .ov{position:fixed;inset:0;background:rgba(10,14,22,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20;animation:fade .2s ease both}
@@ -103,6 +104,19 @@ ruby rt{font-size:.32em;color:var(--mut);font-weight:400;letter-spacing:0}
 .warn{color:var(--bad)}
 details.card summary{cursor:pointer}
 .furi{font-size:.75rem;color:var(--mut);letter-spacing:0;line-height:1.3;margin-bottom:2px}
+.banner{position:relative;overflow:hidden;border-radius:18px;padding:22px 18px 20px;margin:0 0 16px;color:#fff;background:linear-gradient(135deg,#25458c 0%,#4b3f97 100%);box-shadow:0 8px 24px rgba(37,69,140,.22)}
+.banner .bt{position:relative;z-index:1;max-width:64%}
+.banner h1{color:#fff;font-size:1.7rem;margin:0}
+.banner p{margin:4px 0 0;color:rgba(255,255,255,.9);font-size:.9rem;line-height:1.35}
+.banner p.jp{font-size:1.1rem;font-weight:500;letter-spacing:.06em}
+.banner .br{position:absolute;right:-14px;top:-4px;width:50%;height:auto;pointer-events:none}
+.card{border-radius:16px;box-shadow:0 1px 2px rgba(37,69,140,.06),0 8px 20px rgba(37,69,140,.06)}
+.qc{position:relative;overflow:hidden}
+.qc::after{content:"";position:absolute;right:-12px;top:-12px;width:70px;height:70px;background:var(--bl) center/contain no-repeat;opacity:.6;transform:rotate(18deg);pointer-events:none}
+.qc::before{content:"";position:absolute;left:-10px;bottom:-10px;width:46px;height:46px;background:var(--bl) center/contain no-repeat;opacity:.4;transform:rotate(-24deg);pointer-events:none}
+.sec::before{content:"";display:inline-block;width:16px;height:16px;margin-right:6px;background:var(--bl) center/contain no-repeat;vertical-align:-3px}
+.bar i{background:linear-gradient(90deg,var(--ac),#e86a92)}
+button.pri{box-shadow:0 2px 8px rgba(37,69,140,.25)}
 </style>
 </head>
 <body>
@@ -150,7 +164,7 @@ function home(){
   const weak=ids.filter(i=>S.cards[i].miss>0&&ALL[i]).length;
   const bkOld=ids.length>=20&&(!S.lastBackup||Date.now()-S.lastBackup>7*DAY);
   const lt=S.tests&&S.tests[S.tests.length-1];
-  $.innerHTML=`<h1>Kana-Trainer</h1><p class="sub">Zeichen und Wörter, mit Wiederholung.</p>
+  $.innerHTML=`<div class="banner"><div class="bt"><h1>Kana-Trainer</h1><p class="jp">日本語を読もう</p><p>Zeichen, Wörter und Sätze mit Wiederholung</p></div>${BRANCH}</div>
   <div class="card stats"><div><b>${ids.length}</b><span>Karten</span></div><div><b>${due}</b><span>fällig</span></div><div><b>${solid}</b><span>sicher</span></div><div><b>${ku}</b><span>Kanji</span></div></div>
   <button class="pri full" id="go">Üben starten</button>
   ${weak?`<button class="full" id="weak">Schwächen üben (${weak})</button>`:""}
@@ -192,7 +206,7 @@ function testQ(){
   if(T.i>=T.list.length)return testEnd();
   const c=T.list[T.i];
   $.innerHTML=`<div class="bar"><i style="width:${T.i/T.list.length*100}%"></i></div>
-  <div class="card"><p class="tag">${c.t}, ${T.i+1} von ${T.list.length}</p><div class="hero">${c.ch}</div></div>
+  <div class="card qc"><p class="tag">${c.t}, ${T.i+1} von ${T.list.length}</p><div class="hero">${c.ch}</div></div>
   <input class="in" id="a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Romaji">
   <button class="pri full" id="n">Weiter</button><button class="link" id="s">Weiß ich nicht</button>`;
   const a=document.getElementById("a");a.focus();
@@ -221,7 +235,7 @@ function resultView(){
   let h=`<button class="tb" data-home>‹ Zurück</button><h1>${t.score} von ${t.total} richtig</h1><p class="sub">${Math.round(t.score/t.total*100)} Prozent. Richtige Zeichen zählen jetzt als bekannt, die übrigen kommen ins Training.</p><div class="legend"><span class="cell good">richtig</span><span class="cell miss">falsch</span><span class="cell skip">nicht gewusst</span></div>`;
   ["Hiragana","Katakana"].forEach(tt=>{
     const list=KANA.filter(k=>k.t===tt);
-    h+=`<p class="sub">${tt}</p><div class="grid">`;
+    h+=`<p class="sub sec">${tt}</p><div class="grid">`;
     LAYOUT.forEach(r=>r.forEach(n=>{
       if(n===null){h+=`<div class="cell gap"></div>`;return}
       const k=list[n],st=R(k.id);
@@ -244,6 +258,7 @@ function resultView(){
 
 const cfg=()=>S.set||(S.set={auto:false,ms:500});
 const furiOn=b=>{const f=cfg().furi||"auto";return f==="immer"||(f==="auto"&&b<3)};
+const BRANCH='<svg class="br" viewBox="0 0 240 130" aria-hidden="true"><defs><g id="bf"><path id="bp" d="M0 0C-6-3-9-11-3.2-14Q0-11.5 3.2-14C9-11 6-3 0 0Z" fill="#fbd0dd" stroke="#f4a5be" stroke-width=".5"/><use href="#bp" transform="rotate(72)"/><use href="#bp" transform="rotate(144)"/><use href="#bp" transform="rotate(216)"/><use href="#bp" transform="rotate(288)"/><circle r="2.3" fill="#e56a95"/></g></defs><g fill="none" stroke="#e7c9b4" stroke-linecap="round"><path d="M240 118C200 100 170 96 140 70S90 30 40 18" stroke-width="3.4"/><path d="M178 94C190 70 205 60 222 56" stroke-width="2.2"/><path d="M140 70C138 48 148 30 164 20" stroke-width="2.2"/><path d="M96 40C92 64 80 76 66 82" stroke-width="2"/></g><g fill="#f7a9c1"><circle cx="150" cy="48" r="3"/><circle cx="120" cy="56" r="2.6"/><circle cx="205" cy="76" r="2.8"/></g><use href="#bf" transform="translate(40 18) rotate(10) scale(1.3)"/><use href="#bf" transform="translate(96 38) rotate(30) scale(1.6)"/><use href="#bf" transform="translate(140 68) rotate(-15) scale(1.4)"/><use href="#bf" transform="translate(164 20) rotate(50) scale(1.7)"/><use href="#bf" transform="translate(222 56) rotate(20) scale(1.5)"/><use href="#bf" transform="translate(66 82) rotate(70) scale(1.2)"/><g opacity=".85"><use href="#bp" transform="translate(110 104) rotate(40)"/><use href="#bp" transform="translate(172 122) rotate(130) scale(.8)"/><use href="#bp" transform="translate(58 112) rotate(250) scale(.9)"/><use href="#bp" transform="translate(18 62) rotate(300) scale(.7)"/></g></svg>';
 const SPK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const FLAG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4.5L18 13H5"/></svg>';
 function toast(m){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),4000)}
@@ -414,7 +429,7 @@ function refBody(){
   const q=((document.getElementById("q")||{}).value||"").trim().toLowerCase();
   let secs=sections(TAB);
   if(TAB==="Kanji"&&q)secs=[{h:"Treffer",items:sections("Kanji").flatMap(x=>x.items).filter(k=>!k.locked&&(k.ch+k.de+k.rows[1][1]+k.rows[2][1]).toLowerCase().includes(q))}];
-  document.getElementById("rf").innerHTML=secs.map(s=>`<p class="sub">${s.h}</p>`+(s.tip?`<p class="sub" style="font-size:.85rem;margin-top:-8px">${s.tip}</p>`:"")+(s.items.length?`<div class="grid${s.c3?" c3":""}">${s.items.map(it=>{if(!it)return`<div class="cell gap"></div>`;REF.push(it);return`<button data-i="${REF.length-1}">${it.locked?`<span class="bl">${it.ch}</span>`:it.ch}<small>${it.s}</small></button>`}).join("")}</div>`:`<p class="sub">Keine Treffer.</p>`)).join("");
+  document.getElementById("rf").innerHTML=secs.map(s=>`<p class="sub sec">${s.h}</p>`+(s.tip?`<p class="sub" style="font-size:.85rem;margin-top:-8px">${s.tip}</p>`:"")+(s.items.length?`<div class="grid${s.c3?" c3":""}">${s.items.map(it=>{if(!it)return`<div class="cell gap"></div>`;REF.push(it);return`<button data-i="${REF.length-1}">${it.locked?`<span class="bl">${it.ch}</span>`:it.ch}<small>${it.s}</small></button>`}).join("")}</div>`:`<p class="sub">Keine Treffer.</p>`)).join("");
 }
 function refView(){
   $.innerHTML=`<button class="tb" data-home>‹ Zurück</button><h1>Nachschlagen</h1><div class="tabs">${["Hiragana","Katakana","Kanji","Zahlen"].map(t=>`<button data-t="${t}" class="${t===TAB?"on":""}">${t}</button>`).join("")}</div>
@@ -492,7 +507,7 @@ function next(){
     const it=c.j?{rows:jRows(c)}:c.z?{rows:[["Lesung",c.ka],["Romaji",c.r],["Bedeutung",c.de]]}:!c.w&&!c.q?(c.y?yoon(c.t).find(i=>i.ch===c.ch):kanaItem(c)):null;
     const det=it?`<dl class="det">${it.rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`:`<p class="tag"><b>${c.w?c.de:c.info||c.r}</b>${c.w?" ("+c.r+")":""}</p>`;
     const sp=sayT?`<button class="spkb" data-say="${sayT}">${SPK} Anhören</button>`:"";
-    $.innerHTML=`${bar}<div class="card"><p class="tag">Neu</p><div class="hero ${hc(c)}">${c.ch}</div><div class="spr">${sp}<button class="spkb${S.rep&&S.rep[c.id]?" on":""}" data-flag="${c.id}">${FLAG} Melden</button></div>${det}</div><button class="pri full" id="n">Merken</button>`;
+    $.innerHTML=`${bar}<div class="card qc"><p class="tag">Neu</p><div class="hero ${hc(c)}">${c.ch}</div><div class="spr">${sp}<button class="spkb${S.rep&&S.rep[c.id]?" on":""}" data-flag="${c.id}">${FLAG} Melden</button></div>${det}</div><button class="pri full" id="n">Merken</button>`;
     document.getElementById("n").onclick=()=>{S.cards[cur.id]={box:0,due:Date.now(),miss:0};save();Q.push({id:cur.id});total++;next()};
     if(cfg().say&&sayT)speak(sayT);
     return;
@@ -500,7 +515,7 @@ function next(){
   const cd=c.j?jq(c):c.z?sq(c):c;
   const typed=!!cfg().type&&(c.j?cd.q==="Wie liest man das?":!(c.z||c.q));
   const tag=cd.q||(c.w?(typed?"Wie liest man das?":"Was heißt das?"):c.t);
-  const head=`${bar}<div class="card"><p class="tag">${tag}</p><div class="hero ${hc(c)}">${cd.hero||c.ch}</div></div>`;
+  const head=`${bar}<div class="card qc"><p class="tag">${tag}</p><div class="hero ${hc(c)}">${cd.hero||c.ch}</div></div>`;
   if(typed){
     $.innerHTML=`${head}<input class="in" id="a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Romaji"><div class="fb" id="fb"></div><div id="nx"><button class="pri full" id="ck">Prüfen</button><button class="link" id="sk">Weiß ich nicht</button></div>`;
     const a=document.getElementById("a");a.focus({preventScroll:true});
